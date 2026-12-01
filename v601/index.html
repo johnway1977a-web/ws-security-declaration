@@ -4,7 +4,7 @@
 <header><span class="tag">V6.0.1 LOGO + SERIAL TEST • DO NOT USE FOR OPERATIONS</span><h1>WestJet Security Declaration — Flight Snapshot Pilot</h1><p class="hint">No Microsoft login. Scan a fictional badge and generate a sample PDF. Signatures, inspection time and inspection selections remain blank. Optional seal numbers may be prefilled only after an employee checks them against the physical seals.</p></header>
 <section class="card"><h2>1. Scan a fictional employee badge</h2><div class="row"><button id="start">Start camera</button><button id="stop" class="secondary" disabled>Stop camera</button></div><div id="reader"></div><div id="status" class="msg" role="status">Ready for sample QR badge. No manual employee ID entry.</div><div id="scanConfirm" class="panel" hidden><p id="scanCandidate"></p><button id="confirmBadge" type="button">Confirm scanned test badge</button><button id="retryBadge" type="button" class="secondary">Scan again</button></div></section>
 <section class="card" id="personPanel" hidden><h2>2. Matched test employee</h2><div class="msg ok">Fictional test record matched. No real authorization is provided.</div><dl id="details"></dl><button class="secondary" id="restart">Scan another badge</button></section>
-<section class="card" id="flightPanel" hidden><h2>3. Select WestJet flight</h2><p class="hint">Choose a departure window (1–6, 7–12, 13–18, or 19–24 hours), then tap a flight. Only one time window is displayed at once. The page loads the latest uploaded snapshot when opened; Refresh reloads that file, not WestJet Lime directly. All selected flight details must be checked by the employee before generating the TEST PDF.</p>
+<section class="card" id="flightPanel" hidden><h2>3. Select WestJet flight</h2><p class="hint">Choose a departure window (1–6, 7–12, 13–18, or 19–24 hours), then tap a flight. Only one time window is displayed at once. The flight list checks the published Lime-derived snapshot automatically every 30 minutes while this page is active; after iPad sleep or a tab switch, it checks again when due. Refresh checks immediately. No full-page reload is needed. All selected flight details must be checked by the employee before generating the TEST PDF.</p>
 <div class="row"><button id="listWS" class="secondary" type="button">WS Mainline</button><button id="listWR" class="secondary" type="button">WR Encore</button></div>
 <div class="row" role="group" aria-label="Departure time window"><button id="win0" class="secondary" type="button">1–6 hours</button><button id="win1" class="secondary" type="button">7–12 hours</button><button id="win2" class="secondary" type="button">13–18 hours</button><button id="win3" class="secondary" type="button">19–24 hours</button></div>
 <div id="feedInfo" class="msg" role="status">Flight list not loaded yet.</div><p class="small"><a href="https://www.flightstats.com/v2/flight-tracker/departures/YYC" target="_blank" rel="noopener noreferrer">Optional: compare against public YYC departures</a></p>
@@ -30,6 +30,7 @@
 'use strict';
 const roster={'000999001':{first:'JANE',last:'SAMPLE',region:'NA.',dept:'Final Assembly',raic:'TEST-RAIC-001'},'000999002':{first:'ALEX',last:'SAMPLE',region:'NA.',dept:'Commissary',raic:'TEST-RAIC-002'}};
 const flights={};let listMode="WS",windowIndex=0,feedIsDemo=true,feedUpdatedAt=null;let sealCount=12,sealFlightKey="";
+const FLIGHT_FEED_URL='../v60/flights.json',FLIGHT_CHECK_MS=30*60*1000;let lastFlightCheckAt=0,flightFetchInProgress=false,selectedFlightKey='';
 const $=id=>document.getElementById(id);let scanner=null,running=false,starting=false,stopping=false,accepted=false,person=null,pendingBadge=null;
 function msg(s,k=''){$('status').textContent=s;$('status').className='msg '+k}
 function parseBadge(raw){const v=String(raw).trim().split(',').map(x=>x.trim());if(v.length!==4&&!(v.length===5&&v[4]===''))throw Error('Unrecognized badge QR format');if(!/^\d{1,20}$/.test(v[0]))throw Error('Invalid badge ID');return {id:v[0],first:v[1],region:v[2],last:v[3]}}
@@ -66,7 +67,7 @@ function createDemoFlights(){const now=Date.now();const specs=[['WS DEMO101','YV
 function normalizeFlight(f){if(!f||typeof f!=='object')return null;const id=String(f.flight||'').trim().toUpperCase(),to=String(f.to||'').trim().toUpperCase(),operator=String(f.operator||'').trim().toUpperCase(),type=operator==='WEN'?'WR':operator==='WJA'?'WS':null,departure=String(f.departure||'');if(!/^[A-Z0-9 ]{3,16}$/.test(id)||!/^[A-Z]{3}$/.test(to)||String(f.from||'').toUpperCase()!=='YYC'||!type||!/^\d{4}-\d\d-\d\dT/.test(departure)||!Number.isFinite(Date.parse(departure)))return null;return {flight:id,to,from:'YYC',type,operator,aircraft:String(f.aircraft||''),departure,status:String(f.status||'SCHEDULED').toUpperCase(),demo:!!f.demo}}
 function flightWindowFilter(r){const t=Date.parse(r.departure)-Date.now();const lower=windowIndex*6*3600000,upper=(windowIndex+1)*6*3600000;return t>=0&&(windowIndex===0?t<=upper:t>lower&&t<=upper)&&!['CANCELLED','CANCELED'].includes(r.status)}
 function renderFlightList(){
- const select=$('flight'),old=select.value,table=$('flightTable');select.replaceChildren(new Option('Choose flight…',''));table.replaceChildren();
+ const select=$('flight'),old=selectedFlightKey||select.value,table=$('flightTable');select.replaceChildren(new Option('Choose flight…',''));table.replaceChildren();
  const records=Object.entries(flights).filter(([k,f])=>f.type===listMode&&flightWindowFilter(f)).sort((a,b)=>Date.parse(a[1].departure)-Date.parse(b[1].departure));
  for(const [k,f] of records){
   select.add(new Option(fmtDeparture(f.departure).slice(11)+' • '+f.flight+' • YYC → '+f.to,k));
@@ -75,7 +76,7 @@ function renderFlightList(){
   const dest=document.createElement('span');dest.textContent='YYC → '+f.to;const time=document.createElement('strong');const when=yycParts(new Date(f.departure));time.textContent=when.date.slice(5)+' '+when.time;
   btn.append(mark,flight,dest,time);btn.onclick=()=>{$('flight').value=k;flightUpdate();};table.append(btn);
  }
- if(records.some(([k])=>k===old))select.value=old;else select.value='';
+ if(old&&flights[old]){if(!records.some(([k])=>k===old)){const f=flights[old];select.add(new Option('Selected (outside this window) • '+f.flight+' • YYC → '+f.to,old));}select.value=old;}else select.value='';
  if(!records.length){const empty=document.createElement('p');empty.className='msg err';empty.textContent=feedIsDemo?'No fictional flights available in this window. Select another time window or Refresh.':'No '+listMode+' departures in the selected '+(windowIndex*6)+'–'+((windowIndex+1)*6)+' hour window. The snapshot may cover a previous date; upload a newer Lime schedule when available.';table.append(empty)}
  $('listWS').disabled=listMode==='WS';$('listWR').disabled=listMode==='WR';for(let i=0;i<4;i++)$('win'+i).disabled=windowIndex===i;$('flightDetails').textContent=records.length+' '+(listMode==='WS'?'mainline':'Encore')+' selectable flights in the '+(windowIndex*6)+'–'+((windowIndex+1)*6)+' hour window.';flightUpdate();
 }
@@ -119,38 +120,50 @@ function validateSeals(){
 $('firstSeal').addEventListener('input',()=>{$('verifySeals').checked=false;});
 $('fillSealSeq').onclick=createSealSequence;
 $('clearSeals').onclick=()=>{resetSealEntry()};
-function flightUpdate(){if(sealFlightKey!==$('flight').value)resetSealEntry();document.querySelectorAll('.flight-row').forEach(b=>{const selected=b.dataset.key===$('flight').value;b.setAttribute('aria-pressed',String(selected));b.firstChild.textContent=selected?'◉':'◯'});const f=flights[$('flight').value];if(!f){$('timeInfo').textContent='Select a flight first.';return}const dep=Date.parse(f.departure),p=yycParts(new Date(dep-3*3600000));$('timeInfo').textContent='Departure: '+fmtDeparture(f.departure)+' YYC local. Suggested screening: '+p.date+' '+p.time+'. Security inspection: date defaults to today; TIME LEFT BLANK. Suggested screening must be confirmed before use.';$('flightDetails').textContent=f.flight+'  |  YYC → '+f.to+'  |  '+(f.type==='WR'?'Encore (WR)':'Mainline (WS)')+'  |  '+(f.demo?'FICTIONAL TEST RECORD':'Feed record — verify flight details')}
+function flightUpdate(){selectedFlightKey=$('flight').value;if(sealFlightKey!==$('flight').value)resetSealEntry();document.querySelectorAll('.flight-row').forEach(b=>{const selected=b.dataset.key===$('flight').value;b.setAttribute('aria-pressed',String(selected));b.firstChild.textContent=selected?'◉':'◯'});const f=flights[$('flight').value];if(!f){$('timeInfo').textContent='Select a flight first.';return}const dep=Date.parse(f.departure),p=yycParts(new Date(dep-3*3600000));$('timeInfo').textContent='Departure: '+fmtDeparture(f.departure)+' YYC local. Suggested screening: '+p.date+' '+p.time+'. Security inspection: date defaults to today; TIME LEFT BLANK. Suggested screening must be confirmed before use.';$('flightDetails').textContent=f.flight+'  |  YYC → '+f.to+'  |  '+(f.type==='WR'?'Encore (WR)':'Mainline (WS)')+'  |  '+(f.demo?'FICTIONAL TEST RECORD':'Feed record — verify flight details')}
+// Stable identity prevents a new Lime row order from reassigning an in-progress declaration.
+function flightIdentity(f){return f.flight+'|'+f.departure+'|'+f.to+'|'+f.operator}
 async function loadFlightList(){
- const panel=$('feedInfo');panel.textContent='Loading flight snapshot…';let rows=[],stamp=null,source='',error='';
+ if(flightFetchInProgress)return;
+ flightFetchInProgress=true;lastFlightCheckAt=Date.now();
+ const panel=$('feedInfo'),hadFlights=Object.keys(flights).length>0;
+ if(!hadFlights)panel.textContent='Loading flight snapshot…';
  try{
-  const response=await fetch('./flights.json?ts='+Date.now(),{cache:'no-store'});
+  const response=await fetch(FLIGHT_FEED_URL+'?ts='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!data||typeof data!=='object'||!Array.isArray(data.flights))throw new Error('Invalid JSON: flights must be an array');
-  stamp=data.updated_at||null;source=String(data.source||'Unspecified source');
-  if(data.demo===true){rows=createDemoFlights();feedIsDemo=true;source='Fictional demo';}
-  else{
-   if(!stamp||!Number.isFinite(Date.parse(stamp)))throw new Error('Snapshot missing valid updated_at');
-   if(Date.parse(stamp)>Date.now()+5*60000)throw new Error('Snapshot timestamp is in the future');
-   rows=data.flights;feedIsDemo=false;
+  const stamp=data.updated_at||null,source=String(data.source||'Unspecified source'),isDemo=data.demo===true;
+  if(!isDemo&&(!stamp||!Number.isFinite(Date.parse(stamp))))throw new Error('Snapshot missing valid updated_at');
+  if(!isDemo&&Date.parse(stamp)>Date.now()+5*60000)throw new Error('Snapshot timestamp is in the future');
+  const rows=isDemo?createDemoFlights():data.flights;
+  const next={},oldKey=selectedFlightKey||$('flight').value,oldFlight=flights[oldKey];
+  const previouslySelected=oldFlight?flightIdentity(oldFlight):null;
+  const existingByIdentity=new Map(Object.entries(flights).map(([k,f])=>[flightIdentity(f),k]));
+  let count=0;
+  for(const item of rows){const f=normalizeFlight(item);if(!f||(!isDemo&&f.demo))continue;
+   const identity=flightIdentity(f),key=existingByIdentity.get(identity)||'flight:'+identity;
+   next[key]={...f,dest:f.to,departureISO:f.departure,encore:f.type==='WR',country:'Unverified'};count++;
   }
- }catch(e){error=String(e.message||e);rows=[];feedIsDemo=false;source='Unavailable';}
- Object.keys(flights).forEach(k=>delete flights[k]);let ok=0;
- for(const item of rows){const f=normalizeFlight(item);if(!f)continue;if(!feedIsDemo&&f.demo)continue;
-  flights['f'+ok++]={...f,dest:f.to,departureISO:f.departure,encore:f.type==='WR',country:'Unverified'};
- }
- sealFlightKey="";feedUpdatedAt=stamp;
- if(error){panel.textContent='Flight snapshot unavailable: '+error+'. No flights loaded; existing records were NOT replaced by fictional flights.';panel.className='msg err';}
- else if(feedIsDemo){panel.textContent='FICTIONAL TEST DATA — '+ok+' sample flights, not current WestJet flights. Upload a validated Lime snapshot to replace them.';panel.className='msg err';}
- else{
-  const ageH=(Date.now()-Date.parse(stamp))/3600000;
-  const future=Object.values(flights).filter(f=>Date.parse(f.departure)>=Date.now()).length;
-  const stale=ageH>24;
-  panel.textContent='REFERENCE SNAPSHOT • Source: '+source+' • JSON created '+fmtDeparture(stamp)+' (Calgary) • '+ok+' valid records; '+future+' not yet departed. '+(stale?'WARNING: Snapshot is more than 24 hours old. ':'')+'Confirm flight details against current schedule. V6.0.1 uses the flight snapshot published in its own folder.';
-  panel.className=stale?'msg err':'msg ok';
- }
- renderFlightList();
+  if(!count)throw new Error('Snapshot contains no valid flights');
+  // Keep an active declaration pinned if Lime removes or reschedules that flight.
+  if(oldFlight&&previouslySelected&&!Object.values(next).some(f=>flightIdentity(f)===previouslySelected))next[oldKey]=oldFlight;
+  const previousStamp=feedUpdatedAt,changed=stamp!==previousStamp;
+  Object.keys(flights).forEach(k=>delete flights[k]);Object.assign(flights,next);
+  feedIsDemo=isDemo;feedUpdatedAt=stamp;
+  if(oldFlight)selectedFlightKey=oldKey;
+  if(isDemo){panel.textContent='FICTIONAL TEST DATA — '+count+' sample flights, not current WestJet flights.';panel.className='msg err';}
+  else{
+   const ageH=(Date.now()-Date.parse(stamp))/3600000,stale=ageH>24;
+   const future=Object.values(next).filter(f=>Date.parse(f.departure)>=Date.now()).length;
+   panel.textContent='REFERENCE SNAPSHOT • '+(changed?'Updated in place':'Checked; no newer snapshot')+' • Source: '+source+' • JSON created '+fmtDeparture(stamp)+' (Calgary) • '+count+' valid feed records; '+future+' including any retained selected flight not yet departed. '+(stale?'WARNING: Snapshot is more than 24 hours old. ':'')+'An in-progress selected flight remains pinned even if removed from the feed. Verify flight details before printing.';
+   panel.className=stale?'msg err':'msg ok';
+  }
+  renderFlightList();
+ }catch(e){panel.textContent='Flight update failed: '+String(e.message||e)+'. Kept the last successfully loaded flight list and current declaration.';panel.className='msg err';}
+ finally{flightFetchInProgress=false}
 }
+function checkFlightsIfDue(){if(!document.hidden&&Date.now()-lastFlightCheckAt>=FLIGHT_CHECK_MS)loadFlightList()}
 function addText(page,font,text,x,y,size=8){page.drawText(String(text),{x,y:page.getHeight()-y,size,font,color:PDFLib.rgb(0,0,0)})}
 function drawRect(page,x,y,w,h){page.drawRectangle({x,y:page.getHeight()-y-h,width:w,height:h,borderColor:PDFLib.rgb(.25,.32,.42),borderWidth:.65})}
 function drawLine(page,x1,y1,x2,y2){page.drawLine({start:{x:x1,y:page.getHeight()-y1},end:{x:x2,y:page.getHeight()-y2},thickness:.65})}
@@ -229,5 +242,5 @@ async function makePDF(){
   status.textContent='One-page test PDF '+serial+' generated (local test serial; not globally unique). ('+(sealCheck.values.length?sealCheck.values.length+' verified TEST seal numbers':'blank seal grid')+'). No server upload. Check Downloads.';status.className='msg ok';
  }catch(e){status.textContent='PDF error: '+String(e.message||e);status.className='msg err'}finally{$('generate').disabled=false}
 }
-$('listWS').onclick=()=>{listMode='WS';renderFlightList()};$('listWR').onclick=()=>{listMode='WR';renderFlightList()};$('refreshFlights').onclick=loadFlightList;for(let i=0;i<4;i++)$('win'+i).onclick=()=>{windowIndex=i;renderFlightList()};loadFlightList();$('start').onclick=startCamera;$('stop').onclick=()=>stopCamera();$('restart').onclick=startCamera;$('flight').onchange=flightUpdate;$('generate').onclick=makePDF;$('confirmBadge').onclick=confirmBadge;$('retryBadge').onclick=startCamera;document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stopCamera()});
+$('listWS').onclick=()=>{listMode='WS';renderFlightList()};$('listWR').onclick=()=>{listMode='WR';renderFlightList()};$('refreshFlights').onclick=loadFlightList;for(let i=0;i<4;i++)$('win'+i).onclick=()=>{windowIndex=i;renderFlightList()};loadFlightList();$('start').onclick=startCamera;$('stop').onclick=()=>stopCamera();$('restart').onclick=startCamera;$('flight').onchange=flightUpdate;$('generate').onclick=makePDF;$('confirmBadge').onclick=confirmBadge;$('retryBadge').onclick=startCamera;document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stopCamera();if(!document.hidden)checkFlightsIfDue()});window.addEventListener('pageshow',checkFlightsIfDue);window.addEventListener('focus',checkFlightsIfDue);setInterval(checkFlightsIfDue,60*1000);
 </script></body></html>
