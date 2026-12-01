@@ -123,7 +123,7 @@ function flightUpdate(){if(sealFlightKey!==$('flight').value)resetSealEntry();do
 async function loadFlightList(){
  const panel=$('feedInfo');panel.textContent='Loading flight snapshot…';let rows=[],stamp=null,source='',error='';
  try{
-  const response=await fetch('../v60/flights.json?ts='+Date.now(),{cache:'no-store'});
+  const response=await fetch('./flights.json?ts='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!data||typeof data!=='object'||!Array.isArray(data.flights))throw new Error('Invalid JSON: flights must be an array');
@@ -146,7 +146,7 @@ async function loadFlightList(){
   const ageH=(Date.now()-Date.parse(stamp))/3600000;
   const future=Object.values(flights).filter(f=>Date.parse(f.departure)>=Date.now()).length;
   const stale=ageH>24;
-  panel.textContent='REFERENCE SNAPSHOT • Source: '+source+' • JSON created '+fmtDeparture(stamp)+' (Calgary) • '+ok+' valid records; '+future+' not yet departed. '+(stale?'WARNING: Snapshot is more than 24 hours old. ':'')+'Confirm flight details against current schedule. The existing Lime refresh workflow updates the shared v60 feed.';
+  panel.textContent='REFERENCE SNAPSHOT • Source: '+source+' • JSON created '+fmtDeparture(stamp)+' (Calgary) • '+ok+' valid records; '+future+' not yet departed. '+(stale?'WARNING: Snapshot is more than 24 hours old. ':'')+'Confirm flight details against current schedule. V6.0.1 uses the flight snapshot published in its own folder.';
   panel.className=stale?'msg err':'msg ok';
  }
  renderFlightList();
