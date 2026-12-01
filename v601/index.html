@@ -30,7 +30,7 @@
 'use strict';
 const roster={'000999001':{first:'JANE',last:'SAMPLE',region:'NA.',dept:'Final Assembly',raic:'TEST-RAIC-001'},'000999002':{first:'ALEX',last:'SAMPLE',region:'NA.',dept:'Commissary',raic:'TEST-RAIC-002'}};
 const flights={};let listMode="WS",windowIndex=0,feedIsDemo=true,feedUpdatedAt=null;let sealCount=12,sealFlightKey="";
-const FLIGHT_FEED_URL='../v60/flights.json',FLIGHT_CHECK_MS=30*60*1000;let lastFlightCheckAt=0,flightFetchInProgress=false,selectedFlightKey='';
+const FLIGHT_FEED_URL='./flights.json',FLIGHT_CHECK_MS=30*60*1000;let lastFlightCheckAt=0,flightFetchInProgress=false,selectedFlightKey='';
 const $=id=>document.getElementById(id);let scanner=null,running=false,starting=false,stopping=false,accepted=false,person=null,pendingBadge=null;
 function msg(s,k=''){$('status').textContent=s;$('status').className='msg '+k}
 function parseBadge(raw){const v=String(raw).trim().split(',').map(x=>x.trim());if(v.length!==4&&!(v.length===5&&v[4]===''))throw Error('Unrecognized badge QR format');if(!/^\d{1,20}$/.test(v[0]))throw Error('Invalid badge ID');return {id:v[0],first:v[1],region:v[2],last:v[3]}}
