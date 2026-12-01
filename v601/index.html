@@ -177,8 +177,20 @@ async function makePDF(){
   const bytes=Uint8Array.from(atob(embeddedTestTemplate),c=>c.charCodeAt(0));
   const pdf=await PDFLib.PDFDocument.load(bytes);const page=pdf.getPages()[0];
   const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);const ink=PDFLib.rgb(.05,.12,.2);
-  const logoBytes=Uint8Array.from(atob(embeddedWestJetLogoJpg),c=>c.charCodeAt(0));const logoImage=await pdf.embedJpg(logoBytes);
-  page.drawImage(logoImage,{x:18,y:792-12-22,width:104,height:22});
+  // Use supplied WestJet logo where its JPEG data is valid. A malformed test
+  // image must NEVER prevent generating a declaration PDF.
+  let logoPlaced=false;
+  try{
+   const logoBytes=Uint8Array.from(atob(embeddedWestJetLogoJpg),c=>c.charCodeAt(0));
+   const logoImage=await pdf.embedJpg(logoBytes);
+   page.drawImage(logoImage,{x:18,y:792-12-22,width:104,height:22});
+   logoPlaced=true;
+  }catch(logoError){console.warn('Logo JPEG unavailable; using branded text fallback.',logoError)}
+  if(!logoPlaced){
+   const logoFont=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBoldOblique);
+   page.drawText('WESTJET',{x:18,y:792-31,size:19,font:logoFont,color:PDFLib.rgb(.11,.26,.44)});
+   page.drawSvgPath('M 0 0 L 12 5 L 5 8 L 10 17 L 0 12 L -10 17 L -5 8 L -12 5 Z',{x:130,y:792-32,scale:0.85,color:PDFLib.rgb(0,.67,.69)});
+  }
   const serial=nextPilotSerial();const serialFont=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
   page.drawText(serial,{x:542,y:792-22,size:11,font:serialFont,color:PDFLib.rgb(.73,.09,.15)});
   function text(s,x,top,size=7){page.drawText(String(s),{x,y:792-top,size,font,color:ink})}
