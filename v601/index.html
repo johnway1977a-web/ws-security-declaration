@@ -220,9 +220,9 @@ async function makePDF(){
   text(person.raic,226,356,6.5);
   // Inspection DATE defaults to today; inspection TIME always remains blank.
   text(date,162,372,7);
-  // Circle code corresponding to mainline or Encore on static PDF background.
-  const circleX=f.encore?398:285;
-  page.drawEllipse({x:circleX,y:792-51,xScale:28,yScale:8,borderColor:PDFLib.rgb(.67,.14,.21),borderWidth:1.25});
+  // Centre the oval on the printed carrier label in the static PDF template.
+  const carrierOval=f.encore?{x:397,xScale:46}:{x:306.5,xScale:32};
+  page.drawEllipse({...carrierOval,y:792-46.5,yScale:7.5,borderColor:PDFLib.rgb(.67,.14,.21),borderWidth:1.25});
   // The blank 21-cell grid is 7 columns x 3 rows (x=12..600, top=397..453).
   // Only populate the number of seals physically verified for this single flight.
   if(sealCheck.values.length){
