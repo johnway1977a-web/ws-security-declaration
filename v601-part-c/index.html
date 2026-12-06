@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WestJet Declaration — V6.0.1 Part C Test</title>
+<style>:root{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#1b293a;background:#f3f6fa}*{box-sizing:border-box}body{margin:0;padding:16px 12px 35px}main{max-width:700px;margin:auto}.card{background:white;border:1px solid #dce4ec;border-radius:15px;padding:17px;margin:13px 0}h1{font-size:1.38rem}h2{font-size:1.09rem;margin:0 0 11px}.hint{color:#566779;line-height:1.5;font-size:.91rem}.tag{background:#fff0be;color:#765400;padding:6px 9px;border-radius:9px;font-weight:bold;font-size:.76rem}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}button{padding:12px 15px;min-height:48px;background:#145fbd;color:white;font:inherit;font-weight:bold;border:0;border-radius:9px;cursor:pointer}button.secondary{background:#e7eef6;color:#173b65}button:disabled{opacity:.48}input,select{display:block;font:inherit;width:100%;min-height:46px;padding:11px;border-radius:8px;border:1px solid #b8c6d4;background:white}label{display:block;font-size:.9rem;font-weight:bold;margin:12px 0 6px}.msg{padding:12px;border-radius:9px;margin:10px 0;background:#edf3fa;line-height:1.45}.msg.ok{background:#e5f5e8;color:#155b36}.msg.err{background:#ffe5e5;color:#9d2828}#reader{min-height:86px;background:#edf1f7;border-radius:10px;overflow:hidden;margin-top:10px}section[hidden],div[hidden]{display:none!important}dl{display:grid;grid-template-columns:115px 1fr;gap:8px}dd{margin:0;font-weight:bold;overflow-wrap:anywhere}dt{color:#526478}.small{font-size:.8rem;color:#667}.panel{background:#f6f9fc;padding:12px;border-radius:9px;margin:10px 0}button.primary{width:100%}.seal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seal-cell label{margin:0 0 3px;font-weight:normal;font-size:.76rem}.seal-cell input{padding:8px;min-height:40px;font-size:.85rem}.seal-note{border-left:3px solid #a66a1e;padding-left:10px}.seal-quantity{display:flex;flex-wrap:wrap;gap:8px}.seal-quantity button{min-width:64px}.seal-quantity button[aria-pressed="true"]{background:#115bb0;color:white}.seal-quantity button[aria-pressed="false"]{background:#e7eef6;color:#173b65}.flight-table{display:grid;gap:8px;margin:8px 0}.flight-row{display:grid;grid-template-columns:22px 80px minmax(0,1fr) 95px;align-items:center;gap:7px;padding:12px 8px;width:100%;background:#fff;color:#1b293a;text-align:left;border:1px solid #c6d3df;border-radius:10px;font-weight:normal}.flight-row[aria-pressed="true"]{border:2px solid #1767bd;background:#edf6ff}.flight-row strong{font-size:.86rem}.flight-row span{font-size:.83rem}.flight-note{font-size:.78rem;color:#657487}</style>
+<script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script></head><body><main>
+<header><span class="tag">V6.0.1 PART C ROSTER TEST • DO NOT USE FOR OPERATIONS</span><h1>WestJet Security Declaration — Fictional Roster Pilot</h1><p class="hint">No Microsoft login. Scan a fictional badge and generate a sample PDF. Signatures, inspection time and inspection selections remain blank. Optional seal numbers may be prefilled only after an employee checks them against the physical seals.</p></header>
+<section class="card"><h2>1. Scan a fictional employee badge</h2><div class="row"><button id="start">Start camera</button><button id="stop" class="secondary" disabled>Stop camera</button></div><div id="reader"></div><div id="status" class="msg" role="status">Ready for sample QR badge. No manual employee ID entry.</div><div id="scanConfirm" class="panel" hidden><p id="scanCandidate"></p><button id="confirmBadge" type="button">Confirm scanned test badge</button><button id="retryBadge" type="button" class="secondary">Scan again</button></div></section>
+<section class="card" id="personPanel" hidden><h2>2. Matched test employee</h2><div class="msg ok">Fictional test record matched. No real authorization is provided.</div><dl id="details"></dl><button class="secondary" id="restart">Scan another badge</button></section>
+<section class="card" id="flightPanel" hidden><h2>3. Select WestJet flight</h2><p class="hint">Choose a departure window, then select a fictional flight.</p>
+<div class="row"><button id="listWS" class="secondary" type="button">WS Mainline</button><button id="listWR" class="secondary" type="button">WR Encore</button></div>
+<div class="row" role="group" aria-label="Departure time window"><button id="win0" class="secondary" type="button">1–6 hours</button><button id="win1" class="secondary" type="button">7–12 hours</button><button id="win2" class="secondary" type="button">13–18 hours</button><button id="win3" class="secondary" type="button">19–24 hours</button></div>
+<div id="feedInfo" class="msg" role="status">Flight list not loaded yet.</div>
+<div class="row"><button id="refreshFlights" class="secondary" type="button">Refresh flight list</button></div>
+<label for="flight">Select a flight (departure date · Calgary time · destination)</label><div id="flightTable" class="flight-table" role="group" aria-label="Available flight departures"></div><select id="flight" hidden aria-label="Selected flight for PDF"><option value="">Choose flight…</option></select>
+<div id="flightDetails" class="small">Select a flight to see its schedule.</div>
+<div class="panel"><strong>Date / time defaults</strong><div id="timeInfo" class="hint">Select a flight first.</div></div>
+<section class="panel" id="sealPanel"><h2>4. Seal numbers (optional test feature)</h2>
+<p class="hint">The selected flight controls seal quantity. Encore (WR / Q400): 5 seals. Mainline (WS / 737): choose 12, 14 or 16. Enter the first physical seal number to create a proposed sequence. Correct any skipped or nonconsecutive numbers. Numbers are NOT confirmed until checked against actual seals for this flight.</p>
+<div id="sealFlight" class="msg">Select a flight before entering seals.</div>
+<div id="sealQuantity" class="seal-quantity" role="group" aria-label="Choose seal quantity"></div>
+<label for="firstSeal">First seal number (leave blank to print an empty seal table)</label><input id="firstSeal" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="First physical seal # — optional" maxlength="16">
+<div class="row"><button id="fillSealSeq" type="button" class="secondary">Generate sequence</button><button id="clearSeals" type="button" class="secondary">Clear seal entries</button></div>
+<div id="sealGrid" class="seal-grid" aria-label="Review and correct individual seal numbers"></div>
+<div id="sealStatus" class="msg">Blank seal table is allowed; no seal numbers will be printed.</div>
+<label class="seal-note" style="display:flex;gap:8px;align-items:flex-start;font-weight:normal"><input type="checkbox" id="verifySeals" style="width:22px;min-height:22px;flex:none"> I physically checked EVERY entered seal number against the seals allocated to this specific flight. This checkbox does not certify that a security inspection has taken place.</label>
+</section>
+<p class="small">V6.0 keeps the V5.7 aligned one-page letter-size layout referencing the approved sample. The Flight Routing area is one merged cell. No upload or Microsoft login required. Snapshot records are reference data only; PDF remains TEST ONLY and is not approved for operations.</p>
+<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="ack" style="width:20px;min-height:20px"> I have checked the selected flight details. This PDF is TEST ONLY, not for actual security declarations.</label>
+<button id="generate" class="primary">Generate test PDF</button><div id="pdfStatus" class="msg" role="status">Generated PDFs are not uploaded or centrally stored.</div></section>
+<section class="card"><strong>Important pilot boundaries</strong><p class="hint">Use only fictional badges, test RAICs, flight details and seal numbers. The test lookup checks the private roster and returns the matching test RAIC. The official template, real RAIC values, actual screening timestamps, handwritten signatures, document-number sequence, and secure storage require approved operational controls. Do not submit or use generated PDFs for an actual flight.</p></section></main>
+<script>
+'use strict';
+const rosterLookupUrl = new URLSearchParams(location.hash.slice(1)).get('roster');
+const validRosterUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rosterLookupUrl || '');
+let lookupAttempt = null;
+let lastLookup = {raw: null, time: 0};
+const flights={};let listMode="WS",windowIndex=0,feedIsDemo=true;let sealCount=12,sealFlightKey="";
+const FLIGHT_CHECK_MS=30*60*1000;let lastFlightCheckAt=0,flightFetchInProgress=false,selectedFlightKey='';
+const $=id=>document.getElementById(id);let scanner=null,running=false,starting=false,stopping=false,accepted=false,person=null,pendingBadge=null;
+function msg(s,k=''){$('status').textContent=s;$('status').className='msg '+k}
+function parseBadge(raw){const v=String(raw).trim().split(',').map(x=>x.trim());if(v.length!==4&&!(v.length===5&&v[4]===''))throw Error('Unrecognized badge QR format');if(!/^\d{1,20}$/.test(v[0]))throw Error('Invalid badge ID');return {id:v[0],first:v[1],region:v[2],last:v[3]}}
+async function stopCamera(){lookupAttempt=null;if(stopping)return;stopping=true;try{if(scanner&&running)await scanner.stop();if(scanner)try{scanner.clear()}catch(_){}}catch(e){msg(String(e),'err')}finally{scanner=null;running=false;starting=false;stopping=false;$('start').disabled=false;$('stop').disabled=true}}
+function addDD(t,v){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=t;b.textContent=v;$('details').append(a,b)}
+async function lookupBadge(badge){
+ if(!validRosterUrl)throw Error('Open the test link with the Apps Script lookup URL configured.');
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+  const response=await fetch(rosterLookupUrl,{
+   method:'POST',
+   headers:{'Content-Type':'text/plain;charset=UTF-8'},
+   body:JSON.stringify(badge),
+   credentials:'omit',
+   signal:controller.signal
+  });
+  if(!response.ok)throw Error('Could not reach the test roster.');
+  const result=await response.json();
+  if(result.matched===false)return null;
+  if(result.matched!==true||typeof result.raic!=='string'||!/^TEST-RAIC-[A-Z0-9-]{1,24}$/.test(result.raic)){
+   throw Error('Test roster unavailable. Try again.');
+  }
+  return {first:badge.first.toUpperCase(),last:badge.last.toUpperCase(),region:badge.region.toUpperCase(),raic:result.raic};
+ }finally{clearTimeout(timeout)}
+}
+async function onScan(raw){
+ if(accepted||pendingBadge||lookupAttempt||stopping)return;
+ let b;try{b=parseBadge(raw)}catch(_){return}
+ const now=Date.now();
+ if(lastLookup.raw===raw&&now-lastLookup.time<2500)return;
+ lastLookup={raw,time:now};
+ const attempt=Symbol();
+ lookupAttempt=attempt;
+ msg('Checking the fictional roster…');
+ let r;
+ try{
+  r=await lookupBadge(b);
+  if(lookupAttempt!==attempt)return;
+ }catch(_){
+  if(lookupAttempt===attempt)msg('Test roster unavailable. Check the test link and try again.','err');
+  return;
+ }finally{
+  if(lookupAttempt===attempt)lookupAttempt=null;
+ }
+ if(!running && !starting)return;
+ if(!r){
+  msg('QR code read but no active fictional badge matched. Test access denied.','err');
+  return;
+ }
+ pendingBadge={b,r};accepted=true;
+ $('scanCandidate').textContent='QR actually scanned: '+r.first+' '+r.last+' (test ID '+b.id+'). Confirm the badge in front of the camera is the one you intended.';
+ $('scanConfirm').hidden=false;
+ msg('QR code detected. Confirm the scanned test badge before continuing.','ok');
+ if(running)await stopCamera();
+}
+function confirmBadge(){
+ if(!pendingBadge)return;
+ const {b,r}=pendingBadge;
+ person={...r,id:b.id};$('details').replaceChildren();
+ addDD('Employee',r.first+' '+r.last);addDD('Region',r.region);addDD('Test RAIC',r.raic);
+ $('personPanel').hidden=false;$('flightPanel').hidden=false;$('scanConfirm').hidden=true;
+ msg('Confirmed fictional badge record.','ok');pendingBadge=null;
+}
+async function startCamera(){if(running||starting||stopping)return;if(!validRosterUrl){msg('Open the configured Part C test link to start scanning.','err');return}lastLookup={raw:null,time:0};accepted=false;person=null;pendingBadge=null;$('scanConfirm').hidden=true;$('personPanel').hidden=true;$('flightPanel').hidden=true;if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){msg('HTTPS and browser camera permission are required.','err');return}if(typeof Html5Qrcode==='undefined'){msg('QR scanning library unavailable. Check internet.','err');return}starting=true;$('start').disabled=true;msg('Starting camera…');try{scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});try{await scanner.start({facingMode:'environment'},{fps:15,videoConstraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},onScan,()=>{})}catch(_){try{scanner.clear()}catch(_){}scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});await scanner.start({facingMode:'environment'},{fps:15},onScan,()=>{})}running=true;$('stop').disabled=false;if(accepted)await stopCamera();else msg('Camera ready. Scan fictional test badge.')}catch(e){msg('Camera error: '+String(e),'err');await stopCamera()}finally{starting=false;if(!running)$('start').disabled=false}}
+function yycToday(){return yycParts(new Date()).date}
+function minusThree(time){const [h,m]=time.split(':').map(Number);const total=h*60+m-180;return {time:String(Math.floor((total+1440)%1440/60)).padStart(2,'0')+':'+String((total+1440)%60).padStart(2,'0'),previousDay:total<0}}
+function yycParts(d){const iso=new Date(d.getTime()-6*3600000).toISOString();return {date:iso.slice(0,10),time:iso.slice(11,16)}}
+function fmtDeparture(iso){const p=yycParts(new Date(iso));return p.date+' '+p.time}
+function declarationPdfFilename(flight){
+ const departure=yycParts(new Date(flight.departureISO));
+ const flightNumber=flight.flight.replace(/ /g,'');
+ return `${departure.date.replace(/-/g,'')}_${departure.time.replace(':','')}_${flightNumber}_${flight.dest}.pdf`;
+}
+function createDemoFlights(){const now=Date.now();const specs=[['WS DEMO101','YVR',2,'WS'],['WS DEMO202','LAX',5,'WS'],['WS DEMO303','YEG',3,'WR'],['WS DEMO304','YQR',8,'WR']];return specs.map(([flight,to,h,type])=>({flight,to,from:'YYC',type,operator:type==='WS'?'WJA':'WEN',aircraft:type==='WS'?'B738':'DH8D',departure:new Date(now+h*3600000).toISOString(),status:'SCHEDULED',demo:true}))}
+function normalizeFlight(f){if(!f||typeof f!=='object')return null;const id=String(f.flight||'').trim().toUpperCase(),to=String(f.to||'').trim().toUpperCase(),operator=String(f.operator||'').trim().toUpperCase(),type=operator==='WEN'?'WR':operator==='WJA'?'WS':null,departure=String(f.departure||'');if(!/^[A-Z0-9 ]{3,16}$/.test(id)||!/^[A-Z]{3}$/.test(to)||String(f.from||'').toUpperCase()!=='YYC'||!type||!/^\d{4}-\d\d-\d\dT/.test(departure)||!Number.isFinite(Date.parse(departure)))return null;return {flight:id,to,from:'YYC',type,operator,aircraft:String(f.aircraft||''),departure,status:String(f.status||'SCHEDULED').toUpperCase(),demo:!!f.demo}}
+function flightWindowFilter(r){const t=Date.parse(r.departure)-Date.now();const lower=windowIndex*6*3600000,upper=(windowIndex+1)*6*3600000;return t>=0&&(windowIndex===0?t<=upper:t>lower&&t<=upper)&&!['CANCELLED','CANCELED'].includes(r.status)}
+function renderFlightList(){
+ const select=$('flight'),old=selectedFlightKey||select.value,table=$('flightTable');select.replaceChildren(new Option('Choose flight…',''));table.replaceChildren();
+ const records=Object.entries(flights).filter(([k,f])=>f.type===listMode&&flightWindowFilter(f)).sort((a,b)=>Date.parse(a[1].departure)-Date.parse(b[1].departure));
+ for(const [k,f] of records){
+  select.add(new Option(fmtDeparture(f.departure).slice(11)+' • '+f.flight+' • YYC → '+f.to,k));
+  const btn=document.createElement('button');btn.type='button';btn.className='flight-row';btn.setAttribute('aria-pressed','false');btn.dataset.key=k;
+  const mark=document.createElement('span');mark.textContent='◯';const flight=document.createElement('strong');flight.textContent=f.flight;
+  const dest=document.createElement('span');dest.textContent='YYC → '+f.to;const time=document.createElement('strong');const when=yycParts(new Date(f.departure));time.textContent=when.date.slice(5)+' '+when.time;
+  btn.append(mark,flight,dest,time);btn.onclick=()=>{$('flight').value=k;flightUpdate();};table.append(btn);
+ }
+ if(old&&flights[old]){if(!records.some(([k])=>k===old)){const f=flights[old];select.add(new Option('Selected (outside this window) • '+f.flight+' • YYC → '+f.to,old));}select.value=old;}else select.value='';
+ if(!records.length){const empty=document.createElement('p');empty.className='msg err';empty.textContent=feedIsDemo?'No fictional flights available in this window. Select another time window or Refresh.':'No '+listMode+' departures in the selected '+(windowIndex*6)+'–'+((windowIndex+1)*6)+' hour window. The snapshot may cover a previous date; upload a newer Lime schedule when available.';table.append(empty)}
+ $('listWS').disabled=listMode==='WS';$('listWR').disabled=listMode==='WR';for(let i=0;i<4;i++)$('win'+i).disabled=windowIndex===i;$('flightDetails').textContent=records.length+' '+(listMode==='WS'?'mainline':'Encore')+' selectable flights in the '+(windowIndex*6)+'–'+((windowIndex+1)*6)+' hour window.';flightUpdate();
+}
+function currentFlight(){return flights[$('flight').value]||null}
+function sealEntries(){return [...$('sealGrid').querySelectorAll('input')].map(x=>x.value.trim())}
+function sealMessage(text,isError=false){$('sealStatus').textContent=text;$('sealStatus').className='msg '+(isError?'err':'')}
+function resetSealEntry(){
+ const f=currentFlight();sealFlightKey=$('flight').value;sealCount=f&&f.type==='WR'?5:12;
+ $('firstSeal').value='';$('verifySeals').checked=false;
+ const quantity=$('sealQuantity');quantity.replaceChildren();$('sealGrid').replaceChildren();
+ if(!f){$('sealFlight').textContent='Select a flight before entering seals.';sealMessage('No flight selected.');return}
+ $('sealFlight').textContent='Seals for '+f.flight+' • YYC → '+f.to+' • '+(f.type==='WR'?'Encore Q400':'Mainline 737');
+ const options=f.type==='WR'?[5]:[12,14,16];
+ for(const q of options){let b=document.createElement('button');b.type='button';b.textContent=q+' seals';b.setAttribute('aria-pressed',String(q===sealCount));b.onclick=()=>{sealCount=q;drawSealCells();};quantity.append(b)}
+ drawSealCells();
+}
+function drawSealCells(){
+ for(const b of $('sealQuantity').children)b.setAttribute('aria-pressed',String(b.textContent===sealCount+' seals'));
+ $('sealGrid').replaceChildren();$('verifySeals').checked=false;
+ for(let i=0;i<sealCount;i++){
+  const wrap=document.createElement('div');wrap.className='seal-cell';const label=document.createElement('label');label.textContent='Seal '+(i+1);
+  const input=document.createElement('input');input.inputMode='numeric';input.autocomplete='off';input.maxLength=16;input.placeholder='Blank';input.setAttribute('aria-label','Physical seal number '+(i+1));input.addEventListener('input',()=>{$('verifySeals').checked=false;sealMessage('Seal list changed. Recheck the physical seals before printing.')});wrap.append(label,input);$('sealGrid').append(wrap);
+ }
+ sealMessage('Leave blank for handwriting, or enter the starting seal and generate a proposed sequence.');
+}
+function createSealSequence(){
+ const start=$('firstSeal').value.trim();if(!/^\d{1,16}$/.test(start)){sealMessage('Enter a numeric first seal number (up to 16 digits), or leave the entire table blank.',true);return}
+ const first=BigInt(start);const cells=[...$('sealGrid').querySelectorAll('input')];
+ cells.forEach((x,i)=>x.value=(first+BigInt(i)).toString().padStart(start.length,'0'));
+ $('verifySeals').checked=false;sealMessage('Generated '+sealCount+' PROPOSED numbers. Correct any gaps, then compare every number with the physical seals for '+(currentFlight()?.flight||'this flight')+'.');
+}
+function validateSeals(){
+ if(sealFlightKey!==$('flight').value){return {error:'Seal assignment does not match the selected flight. Select the flight again.'}}
+ const values=sealEntries();const present=values.filter(Boolean);if(!present.length)return {values:[]};
+ if(present.length!==sealCount)return {error:'All '+sealCount+' seal positions must be entered, or leave ALL positions blank for handwriting.'};
+ if(values.some(s=>!/^\d{1,16}$/.test(s)))return {error:'Each seal must be numeric (up to 16 digits).'};
+ if(new Set(values).size!==values.length)return {error:'A seal number is repeated. Check the physical seals.'};
+ if(!$('verifySeals').checked)return {error:'Compare the seal list to the physical seals for this flight and check the verification box.'};
+ return {values};
+}
+$('firstSeal').addEventListener('input',()=>{$('verifySeals').checked=false;});
+$('fillSealSeq').onclick=createSealSequence;
+$('clearSeals').onclick=()=>{resetSealEntry()};
+function flightUpdate(){selectedFlightKey=$('flight').value;if(sealFlightKey!==$('flight').value)resetSealEntry();document.querySelectorAll('.flight-row').forEach(b=>{const selected=b.dataset.key===$('flight').value;b.setAttribute('aria-pressed',String(selected));b.firstChild.textContent=selected?'◉':'◯'});const f=flights[$('flight').value];if(!f){$('timeInfo').textContent='Select a flight first.';return}const dep=Date.parse(f.departure),p=yycParts(new Date(dep-3*3600000));$('timeInfo').textContent='Departure: '+fmtDeparture(f.departure)+' YYC local. Suggested screening: '+p.date+' '+p.time+'. Security inspection: date defaults to today; TIME LEFT BLANK. Suggested screening must be confirmed before use.';$('flightDetails').textContent=f.flight+'  |  YYC → '+f.to+'  |  '+(f.type==='WR'?'Encore (WR)':'Mainline (WS)')+'  |  '+(f.demo?'FICTIONAL TEST RECORD':'Feed record — verify flight details')}
+// Stable identity prevents a new Lime row order from reassigning an in-progress declaration.
+function flightIdentity(f){return f.flight+'|'+f.departure+'|'+f.to+'|'+f.operator}
+async function loadFlightList(){
+ if(flightFetchInProgress)return;
+ flightFetchInProgress=true;lastFlightCheckAt=Date.now();
+ const panel=$('feedInfo'),hadFlights=Object.keys(flights).length>0;
+ if(!hadFlights)panel.textContent='Loading flight snapshot…';
+ try{
+  const rows=createDemoFlights();
+  const next={},oldKey=selectedFlightKey||$('flight').value,oldFlight=flights[oldKey];
+  const previouslySelected=oldFlight?flightIdentity(oldFlight):null;
+  const existingByIdentity=new Map(Object.entries(flights).map(([k,f])=>[flightIdentity(f),k]));
+  let count=0;
+  for(const item of rows){const f=normalizeFlight(item);if(!f)continue;
+   const identity=flightIdentity(f),key=existingByIdentity.get(identity)||'flight:'+identity;
+   next[key]={...f,dest:f.to,departureISO:f.departure,encore:f.type==='WR',country:'Unverified'};count++;
+  }
+  if(!count)throw new Error('Snapshot contains no valid flights');
+  // Keep the selected fictional flight pinned when the demo list refreshes.
+  if(oldFlight&&previouslySelected&&!Object.values(next).some(f=>flightIdentity(f)===previouslySelected))next[oldKey]=oldFlight;
+  Object.keys(flights).forEach(k=>delete flights[k]);Object.assign(flights,next);
+  if(oldFlight)selectedFlightKey=oldKey;
+  panel.textContent='FICTIONAL TEST DATA — '+count+' sample flights.';
+  panel.className='msg err';
+  renderFlightList();
+ }catch(e){panel.textContent='Flight update failed: '+String(e.message||e)+'. Kept the last successfully loaded flight list and current declaration.';panel.className='msg err';}
+ finally{flightFetchInProgress=false}
+}
+function checkFlightsIfDue(){if(!document.hidden&&Date.now()-lastFlightCheckAt>=FLIGHT_CHECK_MS)loadFlightList()}
+function addText(page,font,text,x,y,size=8){page.drawText(String(text),{x,y:page.getHeight()-y,size,font,color:PDFLib.rgb(0,0,0)})}
+function drawRect(page,x,y,w,h){page.drawRectangle({x,y:page.getHeight()-y-h,width:w,height:h,borderColor:PDFLib.rgb(.25,.32,.42),borderWidth:.65})}
+function drawLine(page,x1,y1,x2,y2){page.drawLine({start:{x:x1,y:page.getHeight()-y1},end:{x:x2,y:page.getHeight()-y2},thickness:.65})}
+function drawDemoPage(pdf,font,bold,r){const p=pdf.addPage([612,792]);const text=(s,x,y,z=8)=>addText(p,font,s,x,y,z);text('FICTIONAL TRAINING DOCUMENT - DO NOT USE FOR OPERATIONS',40,25,10);addText(p,bold,'IN-FLIGHT SUPPLIES - SAMPLE SECURITY DECLARATION',47,48,14);text('TEST LAYOUT (NOT THE OFFICIAL WESTJET TEMPLATE)',165,68,7);
+ drawRect(p,30,83,552,138);drawLine(p,30,105,582,105);drawLine(p,295,83,295,221);text('FLIGHT INFORMATION',40,99,9);text('SCREENING INFORMATION',315,99,9);text('Flight Date: '+r.date,40,124);text('Flight Number: '+r.flight,40,146);text('Routing: YYC to '+r.dest,40,168);text('Carrier: '+(r.encore?'Encore (WR)':'WestJet (WS)'),40,190);text('Company: Gate Gourmet',310,124);text('Control Flight: '+r.flight,310,146);text('Screener: '+r.name,310,168);text('Date / suggested screening: '+r.screenDate+' '+r.screenTime,310,190,7.5);
+ drawRect(p,30,235,552,105);text('SCREENING METHOD / RESULT - COMPLETE AFTER ACTUAL SCREENING',40,253,8.3);text('[ ] Packing protocol    [ ] Physical search    [ ] Other',40,277);text('[ ] No threat found     [ ] Threat found       [ ] Equipment failed',40,300);text('Inspection confirmation: ___________________________________________',40,322);
+ drawRect(p,30,352,552,124);text('SECURITY INSPECTION OF IN-FLIGHT SUPPLY ITEMS',40,371,9);text('Inspector name: '+r.name,40,396);text('Test RAIC: '+r.raic,40,415);text('Date: '+r.date+'       Time: ______________ (handwritten)',40,435);text('Actual signature: ______________________________________________',40,457);
+ drawRect(p,30,487,552,91);text('SEAL NUMBERS - HANDWRITTEN WHEN APPLICABLE',40,505,9);text('________________________________________________________________________________',40,538);text('________________________________________________________________________________',40,557);
+ drawRect(p,30,589,552,108);text('TRANSPORT VEHICLE / AUTHORIZED REPRESENTATIVE',40,607,9);text('Required transport details and signatures to be completed manually.',40,630);text('Driver / representative: _________________________________________',40,651);text('Signature: ____________________________________  Date/time: __________________',40,673);
+ text('TEST ONLY - fictional IDs and flights - no certification, approval or unique serial',40,727,8);return p}
+const embeddedWestJetLogoJpg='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';
+const embeddedTestTemplate="JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtT2JsaXF1ZSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyA5IDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgOCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNiAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDggMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9BdXRob3IgKGFub255bW91cykgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTEyMzAyNDUzMiswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTEyMzAyNDUzMiswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChXUyBkZWNsYXJhdGlvbiBWNS43IHwgZmljdGlvbmFsIGxheW91dCB0ZXN0KSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0NvdW50IDEgL0tpZHMgWyA1IDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKOSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAzNTU2Cj4+CnN0cmVhbQpHYXVITkQwKTE7JyluSjBkOGZvZWZucnFoNjJUV0BMa0hkbEFgUTIxP0prU0QkREZgTDcwNSYtRVRxck40WnNvaj8zQm9EXTtNSGYmU2NYJ0hbOzhyXGo3UFVJbC10PlxnNytiZHVVQ0ZCZmE0V1VtWyozblgwN0xLOyhFLGpncTdUV29LTlAuQDBBVFxqUFRYI0MyNSZSTlpVUydZQ21aZjxuKVtBczZeZCdKSl8yWzZLWSNwPlxwX3MrZlNVPUFHLEojRHVLVzxpJTw5UmtFTXMxamQiVj8pXU9hOkpTc0hnIjJVZ1FQVUl1Xm45JykrJ3FFJkhwXS0uMzsrT0wlT04+bjorNklIKF1JNls0LlNlJlNPT0lXWjM+az0/WmFxczNnZWQwam4vKDFbXGdbMj5nZFohWSVUMEcvbUJtRlM7TCQwJFpWZmAoMGFFJXEuSWlqYixSPVVdWk5pREQwblVyNGhLakRNSlxOLy0vY25ZWEJdO0hUT0JQa0ZTZydGUTBDV14sVCFxXklOajBCYE9ibks8Oz5eKEhNYFEmZCNXO0RLOmYmMWFnWVNIXCI/dS8nVjBaJiZXXCNTOidmVV1NLFYySSNeOHJRNm5EIVIob2c1aDUrbl9sWjF0JWYlJnQ7bEpzPEM7RXFDWE1WP2drRFU/YCk5Mk5UKHFlaWpAYjdISSxgJ2orQzcnYzVgb2U0dGRdbXRYMlJldVNVakRTYCUjR29oKWdEbkZSUTcnPiZtPE5GSmkwdUJrZmJdXU9ITig7XTVOajA4OFcqQEpIR0BKIzdaN20xVyonbmUwJFxvLC0ySSNqQy9ALC8uTUZMMVZXSEVqPmFuYmJTQlM8SlI+YiJrcGdCNytGRmd0VCI3IVpGJ2EjTVFhQEJYOz1JQ0Q4LiJxbSlcLEFpNkkvJTRTQkEyZlRoRiMybD9HNFBBS281KUNKJUZlUkVkRXAqYy87TTJiUS9sLVZQR0w3YT9kZyJdW0BRaU5TLyVONi5CPCxFQitIaHVta1c0PGdCYFtsJ1suSEltXXVnbGt1R3JebU0kMkZrYGVoJVtecUByPFJwSGRiM24pSlVaYyJXM19nQDVdSUpnQ05KX2hhS1leQSwrXFNGUjxlJGpYKlpbTVEiSGcmKiwpPyRIKD0tJGdnM3VFWGN0THM8QyJaQlgvZWhxazYsYWtwMVVjSDoxR0g6Wz8lVFZBbkgjKENqaCU7L0xebWFbaicnU2pkdWojb25KaiIoclY1XGgiUzhNaShjNG1MY3UxKG1cJy85aldvQkRTaEQuWTZOZTNyQHFlciYyPkdJNF1YJnB0JCJsQSFLU0suWypJaD5zM2tyNlBBPGI1LENCc0RvPD8+RXBna15EKmRaU1ZdW01QTm9maFA4WD40Szg7UCxZR0whKUZvZjtxbGNDJTgkP2JtbDFKTyhAJCk2IzQ9UmM8bmExdU4iL2VJaTRZU2dELXEuJDI6bC1LKC1ZaiY6MHFCKUxdW3VSWHAiJHFIPHJZcUZtX1NicV5NVTlBS1QrQSpqN0QoNVNMPE1YJG5oLlouKTBEbzg3aTdXUyppSDAyZilcUSUyWlheM1MiWmZASS9kPlpwKHQ1MzklWTRxOCNjNzJAYHAjOT1lZ1hYTGtzPSROTHI0T09LJyspJU8oMkg8bTxhVFAlJE89blI7ISRPWkluI1klWy9WOSZOQjBHIS8qJydscEs8YE4yXSR0cmRtRWBYTFdIRiRkLDE5cGg4cm5bOzQkLCJMamJRY146bHRval5pQXE3V0AzJVRCbj4uR3I/S0JTRyhdQXFtXXInJENCYkY4c19HVVE4IU5zVUdNJ2FCMkMtOTRVJmZeTSFXLzQ/a2NJQUllYUJzYjEuXlNiTEZZX2tbcVFALXMjLGpAUkFuKDp1L2YlJElQVUtSXztZVzolLjhFbnNQUFEvYFFzKmM0JSpXbEVsKUNMWT8uIVpZMV5BMEtuKkBFNzZMQUBcajYsJlpUQ3U2JnI8b2Q1L1opYWlMOjo6N1JDLEonLUMzdUQxYCg/YVdURj9ZODE2J1VaUmVvO0NiMV4ub0JeZl5rQz4uQUFCbTtnKikwN1FRLHQlRSdgMTBdYD5aUkYjJTIpLzVaYkwuVz5VZDMoW204a142WTh1STQ9a2gjcVxbRUpuIUElbVtCMHM7WVk7ZS1kUFhRTG9jaHFAJ2QhTm5ycl0zM19CcVBEaGJTIkk/dDhVcm9gU15FZjQ1RFNXKy45L21fKyM9LFVOPCI/bD5MOlpzOTJBOTNXKTZtPDw/JU0tJ3JYOm1XMTZvRSluQ1MnMCEsaCJnPjZfa3NSMChPVlFtQUo4TVsvSlllNjFsQykvVk8lSnFmK0gsX250VHVRWUduPCtXYmJAQnI6Ll9VYk0odV9KdV0/X1BqZkBXaSkoK2MjMFlgSDtCZCg9M1RoJShbUkxQYkVhUyJdMTZhVjkoQzN1QzU7V25VaDFxIVktNypZOTJTZjBlOWQyLE9GQUlWJyliUGVmWFBUMXE9XDxLRDhjNEAxNVdgc1NTI1RLViVfN0dDUzBgZ1RYTkk0VlFSWFonXm11cShTL2hMIktmJ0hkMyM8R0hFZ1AsIlpTVDNDMy44Y11lUGk3J1BuITVVQEgvQEpeKnMoaVdaInRdbkctUSorMFRjYVQ4PmpnUkNRdGFWXSFXSypNcypoYnBXMjhCRl9xUiNeYTsoNmJMRzBgc01IKDZiTEcxI0JMTFFsTDcqPWtfLiczVTFcZS5ORFlJbjdlUChzMFllXl9Ub0ZSPnAhX1pvc3N1YWVATVgxSTVwczNlI2ZjJj5hY1I3PzE1Xm8jRy5KUzBqWFReS0FrSDFSMDNhaGRwPlNzbFNMTlNbWV1tIWVjNlssQzp0PmFjdF4tXz91WWRoIiQxK1BXXE9WMSdQMF9qYEMlWG5iPT5CLCM5Mlc3Z2NTKSxRQFQoOkBSbjA/MG5FIVtWRkxbWy9iZjtFKmlYKiptX0lAQ3FlI3BVPmc0SUBpJGMhZ2goSTVPJDsybmwkaSYjRDNhWmc/QGosZlFmRHNMPWZSLiNIRXEhcFBqPG5gKkRFJWNUNmRmO3M1R2FULmZfK2NaZTxQOWlaUWhJT0ZcOj8hQWhCJylWNXRbUG51LmBaQ1cjNVNDaTsjQSMvQGBSRiZmbDZnZjUiSjUtaVZvTl5cK1xoSlYuaFxPak86KmcmdVErcDdWJFNxZ1YoNGgzUDhjIVUoOj8yYE8yZ2g+dDFdPCohJnErXFF0VnBZPFVyYENiQ2NwKkg1b3FxRkZUJDxhNFtGVmVLP0BQJileT2FTI0A2XF4kQF9aRHNGbV0kLzRMVGZVJGciImBmNGpZWWBhOilBXEdjTidPOE9wV1Q7JTJIbVUsZV4tMVxgVlxEN3BNRC0tZ11mRixGV0whUT9OVlBgcy0nWGtUTV1xJDJdN2soWT1bRUdAPCslMERwMFU+PT05cFI8RyNVdFpHTT5BKy1yWD08Kz5DKkFPLlpwKkVMbzc+UGNeQ1pAaCM5LlFFajNjJl4hJkA5bSRTJ2FtdSMjVEdaV3RTIy9Ram8tVms5T1JNVl1BN1FRP2k1WThMMSZEQXIyUCFyXFxkMihzV19GV2Y7cEUkVVQ8P2JUOlpVY0ZYJEFjWmpFVydXQFV1PWpGNlQ6KDshKydfaiM5IlkrOGlcdW1pRENzM2U1T01QZVEhNFNtb3Vvbmh1PWwvbTgzaFxAQXFhPkpHT2Ioa1xlLEwiQEclXm48W1ZKOkIvXVlxRjYiYkZdNltdQCZtbHRYWyMrQCJxaEZXM2BEcj9vQikkYUNHNFs7JyQnMGRKXFVsaGAqXC1HMFIsUjZwLCpYRiVfSlNLLT8wPClwMHRtVS8wQFUrQSJgVS4zOlw6TCM7ZVEma2VgODsuPXQmcjM1VS8pcik1Uzs9IWE0VWJdclIzY2tpPERfL3FaLjlWRWhnKiw8MlpmXEwrY01mWFxlXWxNXioxSkxPYWg8TVFgcVhrUTtLVGcyITJhO0FNRlFCJXVGaz0lMDVBbWdicyltTzRgNUxwZDFMM0xqJkJCN0BldCoscUMiImNzVD1pUXMmLWMnUDxmRTNNXFtaOlZIMyJXLytHdCpvamVGMFcmXjcrSicxdCdUTC0oMFErKylEWzFCTmdjJEM0PV9uO2AoP14sUGBIQFhzPWhhOEFnOyU+MV1oJS8zKSxOOStcSlRHOGRMWWgkVk9xUD5ySWtcUDskOClaSDZTQGdYQiohWkU3MUw0NzcpJGUnJ1xZbSMyPnFAblVfJHQ8LjotQlchcmMxQWxac11ob0toXU8lZVg6bldwUSxlJVFxYS5FIiRfLzVaZW9DVUJKVjVAPk9EU29yImRTKmYsL25aNWFYPm5obylPWEkjK2U0U25yQ09XIzZCUyRVYydwYnVfSkxkVlAlRz5FaWZjLUtQWyIvK3I+W1hOS09MYGpIWklTOFUnImJYaE1fIU47Q0UvPFE3WDs1KmNRI29GSj5HdU1DL1BIPTJwYiduKnNtYGRoRmlTJSM4XCI8Vk9tOT4zImZWQjIxNXJkTjQqPyokVTxPLXQ5ZFZwKFJQT0MjbWFBZ1ZnaCosJ1xgUmFoPy9qZk8pbkIibk5MOi1aaStiazBUPVlbLHU9SVdCKkBYbE9dVm9DWl9rcW5KLmJNPD1UcDJGRnNPakYiWk9tbm1ZJzVWJ2UuMVFCNjU1WXJhaixHUH4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTAKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMTIgMDAwMDAgbiAKMDAwMDAwMDIxOSAwMDAwMCBuIAowMDAwMDAwMzMxIDAwMDAwIG4gCjAwMDAwMDA0NDYgMDAwMDAgbiAKMDAwMDAwMDYzOSAwMDAwMCBuIAowMDAwMDAwNzA3IDAwMDAwIG4gCjAwMDAwMDEwMDMgMDAwMDAgbiAKMDAwMDAwMTA2MiAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxmYzAyMmMyNDc3Mjg5ZWMzOGQxYWRlNmQ1NWY2Mjc2ND48ZmMwMjJjMjQ3NzI4OWVjMzhkMWFkZTZkNTVmNjI3NjQ+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDEwCj4+CnN0YXJ0eHJlZgo0NzA5CiUlRU9GCg==";
+function nextPilotSerial(){const key='ws_v601_part_c_local_serial_test';let n=Number(localStorage.getItem(key)||'11');if(!Number.isSafeInteger(n)||n<0||n>=999999)n=11;n+=1;localStorage.setItem(key,String(n));return String(n).padStart(6,'0')}
+function previousDate(iso){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+async function makePDF(){
+ const status=$('pdfStatus');status.className='msg';const f=flights[$('flight').value];
+ if(!person||!f){status.textContent='Scan a fictional badge and select a flight.';status.className='msg err';return}
+ if(!$('ack').checked){status.textContent='Confirm that this is fictional test data.';status.className='msg err';return}
+ const sealCheck=validateSeals();if(sealCheck.error){status.textContent=sealCheck.error;status.className='msg err';return}
+ if(!window.PDFLib){status.textContent='PDF library unavailable. Check internet connection.';status.className='msg err';return}
+ $('generate').disabled=true;status.textContent='Creating aligned one-page test PDF…';
+ try{
+  const date=yycToday(),screen=yycParts(new Date(Date.parse(f.departureISO)-3*3600000)),screenDate=screen.date,t={time:screen.time};
+  const bytes=Uint8Array.from(atob(embeddedTestTemplate),c=>c.charCodeAt(0));
+  const pdf=await PDFLib.PDFDocument.load(bytes);const page=pdf.getPages()[0];
+  const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);const ink=PDFLib.rgb(.05,.12,.2);
+  // Use supplied WestJet logo where its JPEG data is valid. A malformed test
+  // image must NEVER prevent generating a declaration PDF.
+  let logoPlaced=false;
+  try{
+   const logoBytes=Uint8Array.from(atob(embeddedWestJetLogoJpg),c=>c.charCodeAt(0));
+   const logoImage=await pdf.embedJpg(logoBytes);
+   page.drawImage(logoImage,{x:18,y:792-12-22,width:104,height:22});
+   logoPlaced=true;
+  }catch(logoError){console.warn('Logo JPEG unavailable; using branded text fallback.',logoError)}
+  if(!logoPlaced){
+   const logoFont=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBoldOblique);
+   page.drawText('WESTJET',{x:18,y:792-31,size:19,font:logoFont,color:PDFLib.rgb(.11,.26,.44)});
+   page.drawSvgPath('M 0 0 L 12 5 L 5 8 L 10 17 L 0 12 L -10 17 L -5 8 L -12 5 Z',{x:130,y:792-32,scale:0.85,color:PDFLib.rgb(0,.67,.69)});
+  }
+  const serial=nextPilotSerial();const serialFont=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  page.drawText('TEST',{x:500,y:792-22,size:11,font:serialFont,color:PDFLib.rgb(.73,.09,.15)});
+  page.drawText(serial,{x:542,y:792-22,size:11,font:serialFont,color:PDFLib.rgb(.73,.09,.15)});
+  function text(s,x,top,size=7){page.drawText(String(s),{x,y:792-top,size,font,color:ink})}
+  // V5.7 coordinates: match aligned, single-page PDF background.
+  // Always derive visible employee fields from matched fictional record.
+  text(yycParts(new Date(f.departureISO)).date,158,87,7);
+  text(f.flight,105,102,Math.min(7, f.flight.length > 12 ? 6.2 : 7));
+  text(f.dest,185,136,9);
+  text(f.flight,517,115,Math.min(6.5, f.flight.length > 12 ? 5.8 : 6.5));
+  text(person.first+' '+person.last,407,128,7);
+  // Screening time is only a suggested planning value and must be confirmed before real use.
+  text(screenDate+' '+t.time,492,141,6.7);
+  text(person.first+' '+person.last,474,341,7);
+  text(person.raic,226,356,6.5);
+  // Inspection DATE defaults to today; inspection TIME always remains blank.
+  text(date,162,372,7);
+  // Centre the oval on the printed carrier label in the static PDF template.
+  const carrierOval=f.encore?{x:397,xScale:46}:{x:306.5,xScale:32};
+  page.drawEllipse({...carrierOval,y:792-46.5,yScale:7.5,borderColor:PDFLib.rgb(.67,.14,.21),borderWidth:1.25});
+  // The blank 21-cell grid is 7 columns x 3 rows (x=12..600, top=397..453).
+  // Only populate the number of seals physically verified for this single flight.
+  if(sealCheck.values.length){
+   const bold=await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+   for(let i=0;i<sealCheck.values.length;i++){
+    const num=sealCheck.values[i],col=i%7,row=Math.floor(i/7),cellW=84,cellX=12+col*cellW;
+    const fontSize=num.length>12?6.1:num.length>9?7:8;
+    const width=bold.widthOfTextAtSize(num,fontSize);
+    page.drawText(num,{x:cellX+(cellW-width)/2,y:792-(397+row*(56/3)+12.3),size:fontSize,font:bold,color:ink});
+   }
+  }
+  // Seal data is a pilot-only prefill, not an inspection certification. Physical inspection,
+  // inspection time, results, and signatures remain strictly manual.
+  const result=await pdf.save();const blob=new Blob([result],{type:'application/pdf'}),url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download=declarationPdfFilename(f);
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent='One-page test PDF '+serial+' generated (local test serial; not globally unique). ('+(sealCheck.values.length?sealCheck.values.length+' verified TEST seal numbers':'blank seal grid')+'). No server upload. Check Downloads.';status.className='msg ok';
+ }catch(e){status.textContent='PDF error: '+String(e.message||e);status.className='msg err'}finally{$('generate').disabled=false}
+}
+$('listWS').onclick=()=>{listMode='WS';renderFlightList()};$('listWR').onclick=()=>{listMode='WR';renderFlightList()};$('refreshFlights').onclick=loadFlightList;for(let i=0;i<4;i++)$('win'+i).onclick=()=>{windowIndex=i;renderFlightList()};loadFlightList();$('start').onclick=startCamera;$('stop').onclick=()=>stopCamera();$('restart').onclick=startCamera;$('flight').onchange=flightUpdate;$('generate').onclick=makePDF;$('confirmBadge').onclick=confirmBadge;$('retryBadge').onclick=startCamera;document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stopCamera();if(!document.hidden)checkFlightsIfDue()});window.addEventListener('pageshow',checkFlightsIfDue);window.addEventListener('focus',checkFlightsIfDue);setInterval(checkFlightsIfDue,60*1000);
+</script></body></html>
