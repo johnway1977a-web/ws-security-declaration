@@ -24,7 +24,7 @@
 </section>
 <p class="small">V6.0 keeps the V5.7 aligned one-page letter-size layout referencing the approved sample. The Flight Routing area is one merged cell. No upload or Microsoft login required. Snapshot records are reference data only; PDF remains TEST ONLY and is not approved for operations.</p>
 <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="ack" style="width:20px;min-height:20px"> I have checked the selected flight details. This PDF is TEST ONLY, not for actual security declarations.</label>
-</div><button id="generate" class="primary">Submit test declaration</button><button id="newDeclaration" class="secondary" hidden>Start new declaration</button><div id="pdfStatus" class="msg" role="status">Generated PDFs are not uploaded or centrally stored.</div></section>
+</div><button id="generate" class="primary">Submit test declaration</button><button id="newDeclaration" class="secondary" hidden>Start new declaration</button><div id="pdfLinks" class="row" hidden><a id="openPdf" target="_blank" rel="noopener">Open TEST PDF</a><a id="savePdf">Save TEST PDF</a></div><div id="pdfStatus" class="msg" role="status">Generated PDFs are not uploaded or centrally stored.</div></section>
 <section class="card"><strong>Important pilot boundaries</strong><p class="hint">Use only fictional badges, test RAICs and seal numbers. You can use the updated flight schedule or switch to fictional flights for a TEST PDF. The test lookup checks the private roster and returns the matching test RAIC. The official template, real RAIC values, actual screening timestamps, handwritten signatures, document-number sequence, and secure storage require approved operational controls. Download generated PDFs for testing only.</p></section></main>
 <script src="config.js"></script>
 <script>
@@ -279,7 +279,7 @@ function showSavedSubmission(){
  lockDeclaration();
  $('flightPanel').hidden = false;
  $('declarationInputs').hidden = true;
- $('generate').textContent = submission.finished ? 'Download same TEST PDF again' : 'Retry test submission';
+ $('generate').textContent = submission.finished ? 'Open same TEST PDF again' : 'Retry test submission';
  $('newDeclaration').hidden = !submission.finished;
  $('pdfStatus').textContent = 'Saved test declaration for '+submission.flight.flight+
   (submission.serial?' • serial '+submission.serial:'. Retry to check its serial.');
@@ -291,7 +291,7 @@ async function makePDF(){
  submissionBusy=true;
  $('generate').disabled=true;
  $('newDeclaration').disabled=true;
- let submission;
+ let submission, preview;
  try{
   submission=readSubmission();
   if(!submission){
@@ -305,6 +305,13 @@ async function makePDF(){
    saveSubmission(submission);
    lockDeclaration();
   }
+  if(!window.PDFLib) throw Error('PDF library unavailable. Check internet connection.');
+  // Open the tab while the tap is still active, before awaiting the register.
+  preview=window.open('about:blank','_blank');
+  if(preview){
+   preview.opener=null;
+   preview.document.body.textContent='Preparing your TEST PDF…';
+  }
   if(!submission.serial){
    status.textContent='Contacting the test serial register…';
    try{
@@ -314,16 +321,25 @@ async function makePDF(){
    }catch(_){throw Error('Test serial register unavailable. Your entries are saved in this tab. Tap Retry test submission.')}
   }
   status.textContent='Creating aligned one-page TEST PDF…';
-  await downloadTestPDF(submission);
+  const url=await testPdfUrl(submission);
   saveSubmission({...submission,finished:true});
-  $('generate').textContent='Download same TEST PDF again';
+  $('openPdf').href=url;
+  $('savePdf').href=url;
+  $('savePdf').download=declarationPdfFilename(submission.flight);
+  $('pdfLinks').hidden=false;
+  let opened=false;
+  if(preview && !preview.closed){
+   try{preview.location.replace(url);opened=true}catch(_){preview.close()}
+  }
+  $('generate').textContent='Open same TEST PDF again';
   $('newDeclaration').hidden=false;
-  status.textContent='TEST PDF '+submission.serial+' generated. Check Downloads.';
+  status.textContent='TEST PDF '+submission.serial+' is ready. '+(opened?'Opened in a new tab.':'Tap Open TEST PDF to view it.');
   status.className='msg ok';
  }catch(e){
+  if(preview && !preview.closed) preview.close();
   if(submission && !submission.finished) $('generate').textContent='Retry test submission';
   status.textContent=submission?.serial
-   ? 'PDF error. Your declaration and serial '+submission.serial+' are saved. Try downloading again.'
+   ? 'PDF error. Your declaration and serial '+submission.serial+' are saved. Try opening it again.'
    : String(e.message||e);
   status.className='msg err';
  }finally{
@@ -343,10 +359,13 @@ $('newDeclaration').onclick=()=>{
  resetSealEntry();
  $('generate').textContent='Submit test declaration';
  $('newDeclaration').hidden=true;
+ $('pdfLinks').hidden=true;
  $('pdfStatus').className='msg';
  $('pdfStatus').textContent='Ready for a new test declaration.';
 };
-async function downloadTestPDF({flight:f,person,seals,date,serial}){
+let cachedTestPdf;
+async function testPdfUrl({id,flight:f,person,seals,date,serial}){
+  if(cachedTestPdf?.id===id) return cachedTestPdf.url;
   const screen=scheduledParts(f.departureISO,180);
   const bytes=Uint8Array.from(atob(embeddedTestTemplate),c=>c.charCodeAt(0));
   const pdf=await PDFLib.PDFDocument.load(bytes);const page=pdf.getPages()[0];
@@ -398,9 +417,11 @@ async function downloadTestPDF({flight:f,person,seals,date,serial}){
   }
   // Seal data is a pilot-only prefill, not an inspection certification. Physical inspection,
   // inspection time, results, and signatures remain strictly manual.
-  const result=await pdf.save();const blob=new Blob([result],{type:'application/pdf'}),url=URL.createObjectURL(blob);
-  const link=document.createElement('a');link.href=url;link.download=declarationPdfFilename(f);
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const result=await pdf.save();
+  const url=URL.createObjectURL(new Blob([result],{type:'application/pdf'}));
+  if(cachedTestPdf) URL.revokeObjectURL(cachedTestPdf.url);
+  cachedTestPdf={id,url};
+  return url;
 }
 
 $('listWS').onclick=()=>{listMode='WS';renderFlightList()};$('listWR').onclick=()=>{listMode='WR';renderFlightList()};$('refreshFlights').onclick=loadFlightList;for(let i=0;i<4;i++)$('win'+i).onclick=()=>{windowIndex=i;renderFlightList()};loadFlightList();$('start').onclick=startCamera;$('stop').onclick=()=>stopCamera();$('restart').onclick=startCamera;$('flight').onchange=flightUpdate;$('generate').onclick=makePDF;$('confirmBadge').onclick=confirmBadge;$('retryBadge').onclick=startCamera;document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stopCamera();if(!document.hidden)checkFlightsIfDue()});window.addEventListener('pageshow',checkFlightsIfDue);window.addEventListener('focus',checkFlightsIfDue);setInterval(checkFlightsIfDue,60*1000);showSavedSubmission();
