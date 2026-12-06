@@ -1,248 +1,8 @@
 {
-  "updated_at": "2026-12-06T15:33:53Z",
+  "updated_at": "2026-12-06T20:00:51Z",
   "source": "WestJet Lime FlightDashboard",
   "demo": false,
   "flights": [
-    {
-      "flight": "WS1468",
-      "to": "PSP",
-      "operator": "WJA",
-      "departure": "2026-12-06T09:45:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3483",
-      "to": "YKA",
-      "operator": "WEN",
-      "departure": "2026-12-06T09:45:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3595",
-      "to": "YXS",
-      "operator": "WEN",
-      "departure": "2026-12-06T09:45:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1020",
-      "to": "LAX",
-      "operator": "WJA",
-      "departure": "2026-12-06T09:50:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1160",
-      "to": "PHX",
-      "operator": "WJA",
-      "departure": "2026-12-06T09:50:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS170",
-      "to": "YEG",
-      "operator": "WJA",
-      "departure": "2026-12-06T09:50:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1086",
-      "to": "LAS",
-      "operator": "WJA",
-      "departure": "2026-12-06T10:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1410",
-      "to": "MCO",
-      "operator": "WJA",
-      "departure": "2026-12-06T10:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1580",
-      "to": "SNA",
-      "operator": "WJA",
-      "departure": "2026-12-06T10:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1680",
-      "to": "JFK",
-      "operator": "WJA",
-      "departure": "2026-12-06T10:50:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS2240",
-      "to": "PVR",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3362",
-      "to": "YQR",
-      "operator": "WEN",
-      "departure": "2026-12-06T11:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS634",
-      "to": "YYZ",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS685",
-      "to": "YZF",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:00:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3304",
-      "to": "YEG",
-      "operator": "WEN",
-      "departure": "2026-12-06T11:05:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3677",
-      "to": "YLW",
-      "operator": "WEN",
-      "departure": "2026-12-06T11:05:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS234",
-      "to": "YWG",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:10:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3466",
-      "to": "YXE",
-      "operator": "WEN",
-      "departure": "2026-12-06T11:10:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3619",
-      "to": "YQU",
-      "operator": "WEN",
-      "departure": "2026-12-06T11:10:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3725",
-      "to": "YXJ",
-      "operator": "WEN",
-      "departure": "2026-12-06T11:10:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS115",
-      "to": "YVR",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:15:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1482",
-      "to": "SAN",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:15:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS2282",
-      "to": "SJD",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:15:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS2202",
-      "to": "CUN",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:25:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1460",
-      "to": "PSP",
-      "operator": "WJA",
-      "departure": "2026-12-06T11:35:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS113",
-      "to": "YVR",
-      "operator": "WJA",
-      "departure": "2026-12-06T12:15:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1630",
-      "to": "FLL",
-      "operator": "WJA",
-      "departure": "2026-12-06T12:15:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS3681",
-      "to": "YLW",
-      "operator": "WEN",
-      "departure": "2026-12-06T12:30:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS125",
-      "to": "YVR",
-      "operator": "WJA",
-      "departure": "2026-12-06T13:15:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
-    {
-      "flight": "WS1552",
-      "to": "SEA",
-      "operator": "WJA",
-      "departure": "2026-12-06T13:45:00-06:00",
-      "status": "unknown",
-      "from": "YYC"
-    },
     {
       "flight": "WS178",
       "to": "YEG",
@@ -1144,6 +904,230 @@
       "to": "YOW",
       "operator": "WJA",
       "departure": "2026-12-07T09:30:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3483",
+      "to": "YKA",
+      "operator": "WEN",
+      "departure": "2026-12-07T09:45:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3595",
+      "to": "YXS",
+      "operator": "WEN",
+      "departure": "2026-12-07T09:45:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1020",
+      "to": "LAX",
+      "operator": "WJA",
+      "departure": "2026-12-07T09:50:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1160",
+      "to": "PHX",
+      "operator": "WJA",
+      "departure": "2026-12-07T09:50:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS170",
+      "to": "YEG",
+      "operator": "WJA",
+      "departure": "2026-12-07T09:50:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3741",
+      "to": "YXT",
+      "operator": "WEN",
+      "departure": "2026-12-07T09:55:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1086",
+      "to": "LAS",
+      "operator": "WJA",
+      "departure": "2026-12-07T10:00:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1410",
+      "to": "MCO",
+      "operator": "WJA",
+      "departure": "2026-12-07T10:00:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS2382",
+      "to": "ZIH",
+      "operator": "WJA",
+      "departure": "2026-12-07T10:00:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1680",
+      "to": "JFK",
+      "operator": "WJA",
+      "departure": "2026-12-07T10:50:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS634",
+      "to": "YYZ",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:00:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS685",
+      "to": "YZF",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:00:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3304",
+      "to": "YEG",
+      "operator": "WEN",
+      "departure": "2026-12-07T11:05:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3677",
+      "to": "YLW",
+      "operator": "WEN",
+      "departure": "2026-12-07T11:05:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS234",
+      "to": "YWG",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:10:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3466",
+      "to": "YXE",
+      "operator": "WEN",
+      "departure": "2026-12-07T11:10:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3619",
+      "to": "YQU",
+      "operator": "WEN",
+      "departure": "2026-12-07T11:10:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3725",
+      "to": "YXJ",
+      "operator": "WEN",
+      "departure": "2026-12-07T11:10:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS115",
+      "to": "YVR",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1482",
+      "to": "SAN",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS2282",
+      "to": "SJD",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS2202",
+      "to": "CUN",
+      "operator": "WJA",
+      "departure": "2026-12-07T11:25:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS113",
+      "to": "YVR",
+      "operator": "WJA",
+      "departure": "2026-12-07T12:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1630",
+      "to": "FLL",
+      "operator": "WJA",
+      "departure": "2026-12-07T12:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS996",
+      "to": "YUL",
+      "operator": "WJA",
+      "departure": "2026-12-07T12:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS3681",
+      "to": "YLW",
+      "operator": "WEN",
+      "departure": "2026-12-07T12:30:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS125",
+      "to": "YVR",
+      "operator": "WJA",
+      "departure": "2026-12-07T13:15:00-06:00",
+      "status": "unknown",
+      "from": "YYC"
+    },
+    {
+      "flight": "WS1552",
+      "to": "SEA",
+      "operator": "WJA",
+      "departure": "2026-12-07T13:45:00-06:00",
       "status": "unknown",
       "from": "YYC"
     }
