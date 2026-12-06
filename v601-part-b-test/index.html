@@ -7,7 +7,7 @@
 <section class="card" id="flightPanel" hidden><div id="declarationInputs"><h2>3. Select WestJet flight</h2><p class="hint">Choose a departure window, then select a flight from the V6.0.1 schedule for testing.</p>
 <div class="row"><button id="listWS" class="secondary" type="button">WS Mainline</button><button id="listWR" class="secondary" type="button">WR Encore</button></div>
 <div class="row" role="group" aria-label="Departure time window"><button id="win0" class="secondary" type="button">1–6 hours</button><button id="win1" class="secondary" type="button">7–12 hours</button><button id="win2" class="secondary" type="button">13–18 hours</button><button id="win3" class="secondary" type="button">19–24 hours</button></div>
-<label style="display:flex;gap:8px;align-items:center"><input id="fictionalFlights" type="checkbox" style="width:20px;min-height:20px"> Use fictional flights for sample PDFs</label><div id="feedInfo" class="msg" role="status">Flight list not loaded yet.</div>
+<label style="display:flex;gap:8px;align-items:center"><input id="fictionalFlights" type="checkbox" style="width:20px;min-height:20px"> Use fictional flights instead of the updated schedule</label><div id="feedInfo" class="msg" role="status">Flight list not loaded yet.</div>
 <div class="row"><button id="refreshFlights" class="secondary" type="button">Refresh flight list</button></div>
 <label for="flight">Select a flight (departure date · Calgary time · destination)</label><div id="flightTable" class="flight-table" role="group" aria-label="Available flight departures"></div><select id="flight" hidden aria-label="Selected flight for PDF"><option value="">Choose flight…</option></select>
 <div id="flightDetails" class="small">Select a flight to see its schedule.</div>
@@ -25,7 +25,7 @@
 <p class="small">V6.0 keeps the V5.7 aligned one-page letter-size layout referencing the approved sample. The Flight Routing area is one merged cell. No upload or Microsoft login required. Snapshot records are reference data only; PDF remains TEST ONLY and is not approved for operations.</p>
 <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="ack" style="width:20px;min-height:20px"> I have checked the selected flight details. This PDF is TEST ONLY, not for actual security declarations.</label>
 </div><button id="generate" class="primary">Submit test declaration</button><button id="newDeclaration" class="secondary" hidden>Start new declaration</button><div id="pdfStatus" class="msg" role="status">Generated PDFs are not uploaded or centrally stored.</div></section>
-<section class="card"><strong>Important pilot boundaries</strong><p class="hint">Use only fictional badges, test RAICs and seal numbers. The flight schedule is for test reference. The test lookup checks the private roster and returns the matching test RAIC. The official template, real RAIC values, actual screening timestamps, handwritten signatures, document-number sequence, and secure storage require approved operational controls. Do not submit or use generated PDFs for an actual flight.</p></section></main>
+<section class="card"><strong>Important pilot boundaries</strong><p class="hint">Use only fictional badges, test RAICs and seal numbers. You can use the updated flight schedule or switch to fictional flights for a TEST PDF. The test lookup checks the private roster and returns the matching test RAIC. The official template, real RAIC values, actual screening timestamps, handwritten signatures, document-number sequence, and secure storage require approved operational controls. Download generated PDFs for testing only.</p></section></main>
 <script src="config.js"></script>
 <script>
 'use strict';
@@ -108,9 +108,17 @@ function yycParts(d){
  const parts=Object.fromEntries(calgaryDateTime.formatToParts(d).map(({type,value})=>[type,value]));
  return {date:parts.year+'-'+parts.month+'-'+parts.day,time:parts.hour+':'+parts.minute};
 }
-function fmtDeparture(iso){const p=yycParts(new Date(iso));return p.date+' '+p.time}
+function scheduledParts(iso, minutesEarlier=0){
+ // Lime timestamps with a UTC offset carry the published Calgary wall time.
+ if(/[+-]\d\d:\d\d$/.test(iso)){
+  const local=new Date(Date.parse(iso.slice(0,-6)+'Z')-minutesEarlier*60000).toISOString();
+  return {date:local.slice(0,10),time:local.slice(11,16)};
+ }
+ return yycParts(new Date(Date.parse(iso)-minutesEarlier*60000));
+}
+function fmtDeparture(iso){const p=scheduledParts(iso);return p.date+' '+p.time}
 function declarationPdfFilename(flight){
- const departure=yycParts(new Date(flight.departureISO));
+ const departure=scheduledParts(flight.departureISO);
  const flightNumber=flight.flight.replace(/ /g,'');
  return `${departure.date.replace(/-/g,'')}_${departure.time.replace(':','')}_${flightNumber}_${flight.dest}.pdf`;
 }
@@ -125,7 +133,7 @@ function renderFlightList(){
   select.add(new Option(fmtDeparture(f.departure).slice(11)+' • '+f.flight+' • YYC → '+f.to,k));
   const btn=document.createElement('button');btn.type='button';btn.className='flight-row';btn.setAttribute('aria-pressed','false');btn.dataset.key=k;
   const mark=document.createElement('span');mark.textContent='◯';const flight=document.createElement('strong');flight.textContent=f.flight;
-  const dest=document.createElement('span');dest.textContent='YYC → '+f.to;const time=document.createElement('strong');const when=yycParts(new Date(f.departure));time.textContent=when.date.slice(5)+' '+when.time;
+  const dest=document.createElement('span');dest.textContent='YYC → '+f.to;const time=document.createElement('strong');const when=scheduledParts(f.departure);time.textContent=when.date.slice(5)+' '+when.time;
   btn.append(mark,flight,dest,time);btn.onclick=()=>{$('flight').value=k;flightUpdate();};table.append(btn);
  }
  if(old&&source[old]){if(!records.some(([k])=>k===old)){const f=source[old];select.add(new Option('Selected (outside this window) • '+f.flight+' • YYC → '+f.to,old));}select.value=old;}else select.value='';
@@ -177,7 +185,7 @@ function validateSeals(){
 $('firstSeal').addEventListener('input',()=>{$('verifySeals').checked=false;});
 $('fillSealSeq').onclick=createSealSequence;
 $('clearSeals').onclick=()=>{resetSealEntry()};
-function flightUpdate(){selectedFlightKey=$('flight').value;if(sealFlightKey!==$('flight').value)resetSealEntry();document.querySelectorAll('.flight-row').forEach(b=>{const selected=b.dataset.key===$('flight').value;b.setAttribute('aria-pressed',String(selected));b.firstChild.textContent=selected?'◉':'◯'});const f=currentFlight();if(!f){$('timeInfo').textContent='Select a flight first.';return}const dep=Date.parse(f.departure),p=yycParts(new Date(dep-3*3600000));$('timeInfo').textContent='Departure: '+fmtDeparture(f.departure)+' YYC local. Suggested screening: '+p.date+' '+p.time+'. Security inspection: date defaults to today; TIME LEFT BLANK. Suggested screening must be confirmed before use.';$('flightDetails').textContent=f.flight+'  |  YYC → '+f.to+'  |  '+(f.type==='WR'?'Encore (WR)':'Mainline (WS)')+'  |  '+(f.demo?'FICTIONAL TEST RECORD':'Feed record — verify flight details')}
+function flightUpdate(){selectedFlightKey=$('flight').value;if(sealFlightKey!==$('flight').value)resetSealEntry();document.querySelectorAll('.flight-row').forEach(b=>{const selected=b.dataset.key===$('flight').value;b.setAttribute('aria-pressed',String(selected));b.firstChild.textContent=selected?'◉':'◯'});const f=currentFlight();if(!f){$('timeInfo').textContent='Select a flight first.';return}const p=scheduledParts(f.departure,180);$('timeInfo').textContent='Departure: '+fmtDeparture(f.departure)+' YYC local. Suggested screening: '+p.date+' '+p.time+'. Security inspection: date defaults to today; TIME LEFT BLANK. Suggested screening must be confirmed before use.';$('flightDetails').textContent=f.flight+'  |  YYC → '+f.to+'  |  '+(f.type==='WR'?'Encore (WR)':'Mainline (WS)')+'  |  '+(f.demo?'FICTIONAL TEST RECORD':'Feed record — verify flight details')}
 // Stable identity prevents a new Lime row order from reassigning an in-progress declaration.
 function flightIdentity(f){return f.flight+'|'+f.departure+'|'+f.to+'|'+f.operator}
 async function loadFlightList(){
@@ -289,7 +297,6 @@ async function makePDF(){
   if(!submission){
    const flight=currentFlight();
    if(!person||!flight) throw Error('Scan a fictional badge and select a flight.');
-   if(!flight.demo) throw Error('Enable fictional flights and choose a sample flight before submitting.');
    if(!$('ack').checked) throw Error('Confirm that this PDF is for testing.');
    const seals=validateSeals();
    if(seals.error) throw Error(seals.error);
@@ -340,7 +347,7 @@ $('newDeclaration').onclick=()=>{
  $('pdfStatus').textContent='Ready for a new test declaration.';
 };
 async function downloadTestPDF({flight:f,person,seals,date,serial}){
-  const screen=yycParts(new Date(Date.parse(f.departureISO)-3*3600000));
+  const screen=scheduledParts(f.departureISO,180);
   const bytes=Uint8Array.from(atob(embeddedTestTemplate),c=>c.charCodeAt(0));
   const pdf=await PDFLib.PDFDocument.load(bytes);const page=pdf.getPages()[0];
   const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);const ink=PDFLib.rgb(.05,.12,.2);
@@ -364,7 +371,7 @@ async function downloadTestPDF({flight:f,person,seals,date,serial}){
   function text(s,x,top,size=7){page.drawText(String(s),{x,y:792-top,size,font,color:ink})}
   // V5.7 coordinates: match aligned, single-page PDF background.
   // Always derive visible employee fields from matched fictional record.
-  text(yycParts(new Date(f.departureISO)).date,158,87,7);
+  text(scheduledParts(f.departureISO).date,158,87,7);
   text(f.flight,105,102,Math.min(7, f.flight.length > 12 ? 6.2 : 7));
   text(f.dest,185,136,9);
   text(f.flight,517,115,Math.min(6.5, f.flight.length > 12 ? 5.8 : 6.5));
