@@ -1,6 +1,6 @@
 # Part B serial test
 
-This folder starts from the Part C presentation build. The Part C folder and office print workflow are separate. The Part B UI reads the same flight feed on the same refresh schedule. Enable **Use fictional flights for sample PDFs** to select a flight that can be submitted. Scan an existing fictional roster badge, select a flight, and confirm the TEST acknowledgement.
+This folder starts from the Part C presentation build. The Part C folder and office print workflow are separate. The Part B UI reads the same flight feed on the same refresh schedule. Scan an existing fictional roster badge, select a flight from the updated schedule, and confirm the TEST acknowledgement. Enable **Use fictional flights instead of the updated schedule** to generate a TEST PDF with a fictional flight.
 
 ## Setup
 
