@@ -1,0 +1,1 @@
+window.partBTestRegisterUrl = 'https://script.google.com/macros/s/AKfycbxYMo7PqdlSGcxzqpBd_zJP0cfV5rsTsgaMMgWt7Q8432XahmXkORC9VLiJIz12VF13UQ/exec';// Set to the /exec URL of the separate Part B test deployment.
