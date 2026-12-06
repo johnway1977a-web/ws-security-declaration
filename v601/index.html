@@ -63,6 +63,11 @@ function yycToday(){return yycParts(new Date()).date}
 function minusThree(time){const [h,m]=time.split(':').map(Number);const total=h*60+m-180;return {time:String(Math.floor((total+1440)%1440/60)).padStart(2,'0')+':'+String((total+1440)%60).padStart(2,'0'),previousDay:total<0}}
 function yycParts(d){const iso=new Date(d.getTime()-6*3600000).toISOString();return {date:iso.slice(0,10),time:iso.slice(11,16)}}
 function fmtDeparture(iso){const p=yycParts(new Date(iso));return p.date+' '+p.time}
+function declarationPdfFilename(flight){
+ const departure=yycParts(new Date(flight.departureISO));
+ const flightNumber=flight.flight.replace(/ /g,'');
+ return `${departure.date}_${departure.time.replace(':','')}_${flightNumber}_${flight.dest}.pdf`;
+}
 function createDemoFlights(){const now=Date.now();const specs=[['WS DEMO101','YVR',2,'WS'],['WS DEMO202','LAX',5,'WS'],['WS DEMO303','YEG',3,'WR'],['WS DEMO304','YQR',8,'WR']];return specs.map(([flight,to,h,type])=>({flight,to,from:'YYC',type,operator:type==='WS'?'WJA':'WEN',aircraft:type==='WS'?'B738':'DH8D',departure:new Date(now+h*3600000).toISOString(),status:'SCHEDULED',demo:true}))}
 function normalizeFlight(f){if(!f||typeof f!=='object')return null;const id=String(f.flight||'').trim().toUpperCase(),to=String(f.to||'').trim().toUpperCase(),operator=String(f.operator||'').trim().toUpperCase(),type=operator==='WEN'?'WR':operator==='WJA'?'WS':null,departure=String(f.departure||'');if(!/^[A-Z0-9 ]{3,16}$/.test(id)||!/^[A-Z]{3}$/.test(to)||String(f.from||'').toUpperCase()!=='YYC'||!type||!/^\d{4}-\d\d-\d\dT/.test(departure)||!Number.isFinite(Date.parse(departure)))return null;return {flight:id,to,from:'YYC',type,operator,aircraft:String(f.aircraft||''),departure,status:String(f.status||'SCHEDULED').toUpperCase(),demo:!!f.demo}}
 function flightWindowFilter(r){const t=Date.parse(r.departure)-Date.now();const lower=windowIndex*6*3600000,upper=(windowIndex+1)*6*3600000;return t>=0&&(windowIndex===0?t<=upper:t>lower&&t<=upper)&&!['CANCELLED','CANCELED'].includes(r.status)}
@@ -237,7 +242,7 @@ async function makePDF(){
   // Seal data is a pilot-only prefill, not an inspection certification. Physical inspection,
   // inspection time, results, and signatures remain strictly manual.
   const result=await pdf.save();const blob=new Blob([result],{type:'application/pdf'}),url=URL.createObjectURL(blob);
-  const link=document.createElement('a');link.href=url;link.download='WS_V6_0_1_TEST_'+serial+'_'+f.dest+'_'+date+'.pdf';
+  const link=document.createElement('a');link.href=url;link.download=declarationPdfFilename(f);
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent='One-page test PDF '+serial+' generated (local test serial; not globally unique). ('+(sealCheck.values.length?sealCheck.values.length+' verified TEST seal numbers':'blank seal grid')+'). No server upload. Check Downloads.';status.className='msg ok';
  }catch(e){status.textContent='PDF error: '+String(e.message||e);status.className='msg err'}finally{$('generate').disabled=false}
