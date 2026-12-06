@@ -66,7 +66,7 @@ function fmtDeparture(iso){const p=yycParts(new Date(iso));return p.date+' '+p.t
 function declarationPdfFilename(flight){
  const departure=yycParts(new Date(flight.departureISO));
  const flightNumber=flight.flight.replace(/ /g,'');
- return `${departure.date}_${departure.time.replace(':','')}_${flightNumber}_${flight.dest}.pdf`;
+ return `${departure.date.replace(/-/g,'')}_${departure.time.replace(':','')}_${flightNumber}_${flight.dest}.pdf`;
 }
 function createDemoFlights(){const now=Date.now();const specs=[['WS DEMO101','YVR',2,'WS'],['WS DEMO202','LAX',5,'WS'],['WS DEMO303','YEG',3,'WR'],['WS DEMO304','YQR',8,'WR']];return specs.map(([flight,to,h,type])=>({flight,to,from:'YYC',type,operator:type==='WS'?'WJA':'WEN',aircraft:type==='WS'?'B738':'DH8D',departure:new Date(now+h*3600000).toISOString(),status:'SCHEDULED',demo:true}))}
 function normalizeFlight(f){if(!f||typeof f!=='object')return null;const id=String(f.flight||'').trim().toUpperCase(),to=String(f.to||'').trim().toUpperCase(),operator=String(f.operator||'').trim().toUpperCase(),type=operator==='WEN'?'WR':operator==='WJA'?'WS':null,departure=String(f.departure||'');if(!/^[A-Z0-9 ]{3,16}$/.test(id)||!/^[A-Z]{3}$/.test(to)||String(f.from||'').toUpperCase()!=='YYC'||!type||!/^\d{4}-\d\d-\d\dT/.test(departure)||!Number.isFinite(Date.parse(departure)))return null;return {flight:id,to,from:'YYC',type,operator,aircraft:String(f.aircraft||''),departure,status:String(f.status||'SCHEDULED').toUpperCase(),demo:!!f.demo}}
