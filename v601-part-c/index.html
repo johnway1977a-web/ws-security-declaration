@@ -4,7 +4,7 @@
 <header><span class="tag">V6.0.1 PART C ROSTER TEST • DO NOT USE FOR OPERATIONS</span><h1>WestJet Security Declaration — Fictional Roster Pilot</h1><p class="hint">No Microsoft login. Scan a fictional badge and generate a sample PDF. Signatures, inspection time and inspection selections remain blank. Optional seal numbers may be prefilled only after an employee checks them against the physical seals.</p></header>
 <section class="card"><h2>1. Scan a fictional employee badge</h2><div class="row"><button id="start">Start camera</button><button id="stop" class="secondary" disabled>Stop camera</button></div><div id="reader"></div><div id="status" class="msg" role="status">Ready for sample QR badge. No manual employee ID entry.</div><div id="scanConfirm" class="panel" hidden><p id="scanCandidate"></p><button id="confirmBadge" type="button">Confirm scanned test badge</button><button id="retryBadge" type="button" class="secondary">Scan again</button></div></section>
 <section class="card" id="personPanel" hidden><h2>2. Matched test employee</h2><div class="msg ok">Fictional test record matched. No real authorization is provided.</div><dl id="details"></dl><button class="secondary" id="restart">Scan another badge</button></section>
-<section class="card" id="flightPanel" hidden><h2>3. Select WestJet flight</h2><p class="hint">Choose a departure window, then select a fictional flight.</p>
+<section class="card" id="flightPanel" hidden><h2>3. Select WestJet flight</h2><p class="hint">Choose a departure window, then select a flight from the V6.0.1 schedule for testing.</p>
 <div class="row"><button id="listWS" class="secondary" type="button">WS Mainline</button><button id="listWR" class="secondary" type="button">WR Encore</button></div>
 <div class="row" role="group" aria-label="Departure time window"><button id="win0" class="secondary" type="button">1–6 hours</button><button id="win1" class="secondary" type="button">7–12 hours</button><button id="win2" class="secondary" type="button">13–18 hours</button><button id="win3" class="secondary" type="button">19–24 hours</button></div>
 <div id="feedInfo" class="msg" role="status">Flight list not loaded yet.</div>
@@ -25,22 +25,20 @@
 <p class="small">V6.0 keeps the V5.7 aligned one-page letter-size layout referencing the approved sample. The Flight Routing area is one merged cell. No upload or Microsoft login required. Snapshot records are reference data only; PDF remains TEST ONLY and is not approved for operations.</p>
 <label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="ack" style="width:20px;min-height:20px"> I have checked the selected flight details. This PDF is TEST ONLY, not for actual security declarations.</label>
 <button id="generate" class="primary">Generate test PDF</button><div id="pdfStatus" class="msg" role="status">Generated PDFs are not uploaded or centrally stored.</div></section>
-<section class="card"><strong>Important pilot boundaries</strong><p class="hint">Use only fictional badges, test RAICs, flight details and seal numbers. The test lookup checks the private roster and returns the matching test RAIC. The official template, real RAIC values, actual screening timestamps, handwritten signatures, document-number sequence, and secure storage require approved operational controls. Do not submit or use generated PDFs for an actual flight.</p></section></main>
+<section class="card"><strong>Important pilot boundaries</strong><p class="hint">Use only fictional badges, test RAICs and seal numbers. The flight schedule is for test reference. The test lookup checks the private roster and returns the matching test RAIC. The official template, real RAIC values, actual screening timestamps, handwritten signatures, document-number sequence, and secure storage require approved operational controls. Do not submit or use generated PDFs for an actual flight.</p></section></main>
 <script>
 'use strict';
-const rosterLookupUrl = new URLSearchParams(location.hash.slice(1)).get('roster');
-const validRosterUrl = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(rosterLookupUrl || '');
+const rosterLookupUrl = 'https://script.google.com/macros/s/AKfycbztqB5mTiqDWecqn1LOe87UKVIitZqXoDbAwtDTkm8mII6cYThmDxozw2iyKA4CVUee6g/exec';
 let lookupAttempt = null;
 let lastLookup = {raw: null, time: 0};
-const flights={};let listMode="WS",windowIndex=0,feedIsDemo=true;let sealCount=12,sealFlightKey="";
-const FLIGHT_CHECK_MS=30*60*1000;let lastFlightCheckAt=0,flightFetchInProgress=false,selectedFlightKey='';
+const flights={};let listMode="WS",windowIndex=0,feedIsDemo=true,feedUpdatedAt=null;let sealCount=12,sealFlightKey="";
+const FLIGHT_FEED_URL='../v601/flights.json',FLIGHT_CHECK_MS=30*60*1000;let lastFlightCheckAt=0,flightFetchInProgress=false,selectedFlightKey='';
 const $=id=>document.getElementById(id);let scanner=null,running=false,starting=false,stopping=false,accepted=false,person=null,pendingBadge=null;
 function msg(s,k=''){$('status').textContent=s;$('status').className='msg '+k}
 function parseBadge(raw){const v=String(raw).trim().split(',').map(x=>x.trim());if(v.length!==4&&!(v.length===5&&v[4]===''))throw Error('Unrecognized badge QR format');if(!/^\d{1,20}$/.test(v[0]))throw Error('Invalid badge ID');return {id:v[0],first:v[1],region:v[2],last:v[3]}}
 async function stopCamera(){lookupAttempt=null;if(stopping)return;stopping=true;try{if(scanner&&running)await scanner.stop();if(scanner)try{scanner.clear()}catch(_){}}catch(e){msg(String(e),'err')}finally{scanner=null;running=false;starting=false;stopping=false;$('start').disabled=false;$('stop').disabled=true}}
 function addDD(t,v){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=t;b.textContent=v;$('details').append(a,b)}
 async function lookupBadge(badge){
- if(!validRosterUrl)throw Error('Open the test link with the Apps Script lookup URL configured.');
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),10000);
  try{
@@ -98,7 +96,7 @@ function confirmBadge(){
  $('personPanel').hidden=false;$('flightPanel').hidden=false;$('scanConfirm').hidden=true;
  msg('Confirmed fictional badge record.','ok');pendingBadge=null;
 }
-async function startCamera(){if(running||starting||stopping)return;if(!validRosterUrl){msg('Open the configured Part C test link to start scanning.','err');return}lastLookup={raw:null,time:0};accepted=false;person=null;pendingBadge=null;$('scanConfirm').hidden=true;$('personPanel').hidden=true;$('flightPanel').hidden=true;if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){msg('HTTPS and browser camera permission are required.','err');return}if(typeof Html5Qrcode==='undefined'){msg('QR scanning library unavailable. Check internet.','err');return}starting=true;$('start').disabled=true;msg('Starting camera…');try{scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});try{await scanner.start({facingMode:'environment'},{fps:15,videoConstraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},onScan,()=>{})}catch(_){try{scanner.clear()}catch(_){}scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});await scanner.start({facingMode:'environment'},{fps:15},onScan,()=>{})}running=true;$('stop').disabled=false;if(accepted)await stopCamera();else msg('Camera ready. Scan fictional test badge.')}catch(e){msg('Camera error: '+String(e),'err');await stopCamera()}finally{starting=false;if(!running)$('start').disabled=false}}
+async function startCamera(){if(running||starting||stopping)return;lastLookup={raw:null,time:0};accepted=false;person=null;pendingBadge=null;$('scanConfirm').hidden=true;$('personPanel').hidden=true;$('flightPanel').hidden=true;if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){msg('HTTPS and browser camera permission are required.','err');return}if(typeof Html5Qrcode==='undefined'){msg('QR scanning library unavailable. Check internet.','err');return}starting=true;$('start').disabled=true;msg('Starting camera…');try{scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});try{await scanner.start({facingMode:'environment'},{fps:15,videoConstraints:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},onScan,()=>{})}catch(_){try{scanner.clear()}catch(_){}scanner=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});await scanner.start({facingMode:'environment'},{fps:15},onScan,()=>{})}running=true;$('stop').disabled=false;if(accepted)await stopCamera();else msg('Camera ready. Scan fictional test badge.')}catch(e){msg('Camera error: '+String(e),'err');await stopCamera()}finally{starting=false;if(!running)$('start').disabled=false}}
 function yycToday(){return yycParts(new Date()).date}
 function minusThree(time){const [h,m]=time.split(':').map(Number);const total=h*60+m-180;return {time:String(Math.floor((total+1440)%1440/60)).padStart(2,'0')+':'+String((total+1440)%60).padStart(2,'0'),previousDay:total<0}}
 function yycParts(d){const iso=new Date(d.getTime()-6*3600000).toISOString();return {date:iso.slice(0,10),time:iso.slice(11,16)}}
@@ -174,22 +172,36 @@ async function loadFlightList(){
  const panel=$('feedInfo'),hadFlights=Object.keys(flights).length>0;
  if(!hadFlights)panel.textContent='Loading flight snapshot…';
  try{
-  const rows=createDemoFlights();
+  const response=await fetch(FLIGHT_FEED_URL+'?ts='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!data||typeof data!=='object'||!Array.isArray(data.flights))throw new Error('Invalid JSON: flights must be an array');
+  const stamp=data.updated_at||null,source=String(data.source||'Unspecified source'),isDemo=data.demo===true;
+  if(!isDemo&&(!stamp||!Number.isFinite(Date.parse(stamp))))throw new Error('Snapshot missing valid updated_at');
+  if(!isDemo&&Date.parse(stamp)>Date.now()+5*60000)throw new Error('Snapshot timestamp is in the future');
+  const rows=isDemo?createDemoFlights():data.flights;
   const next={},oldKey=selectedFlightKey||$('flight').value,oldFlight=flights[oldKey];
   const previouslySelected=oldFlight?flightIdentity(oldFlight):null;
   const existingByIdentity=new Map(Object.entries(flights).map(([k,f])=>[flightIdentity(f),k]));
   let count=0;
-  for(const item of rows){const f=normalizeFlight(item);if(!f)continue;
+  for(const item of rows){const f=normalizeFlight(item);if(!f||(!isDemo&&f.demo))continue;
    const identity=flightIdentity(f),key=existingByIdentity.get(identity)||'flight:'+identity;
    next[key]={...f,dest:f.to,departureISO:f.departure,encore:f.type==='WR',country:'Unverified'};count++;
   }
   if(!count)throw new Error('Snapshot contains no valid flights');
-  // Keep the selected fictional flight pinned when the demo list refreshes.
+  // Keep an active declaration pinned if Lime removes or reschedules that flight.
   if(oldFlight&&previouslySelected&&!Object.values(next).some(f=>flightIdentity(f)===previouslySelected))next[oldKey]=oldFlight;
+  const previousStamp=feedUpdatedAt,changed=stamp!==previousStamp;
   Object.keys(flights).forEach(k=>delete flights[k]);Object.assign(flights,next);
+  feedIsDemo=isDemo;feedUpdatedAt=stamp;
   if(oldFlight)selectedFlightKey=oldKey;
-  panel.textContent='FICTIONAL TEST DATA — '+count+' sample flights.';
-  panel.className='msg err';
+  if(isDemo){panel.textContent='FICTIONAL TEST DATA — '+count+' sample flights, not current WestJet flights.';panel.className='msg err';}
+  else{
+   const ageH=(Date.now()-Date.parse(stamp))/3600000,stale=ageH>24;
+   const future=Object.values(next).filter(f=>Date.parse(f.departure)>=Date.now()).length;
+   panel.textContent='REFERENCE SNAPSHOT • '+(changed?'Updated in place':'Checked; no newer snapshot')+' • Source: '+source+' • JSON created '+fmtDeparture(stamp)+' (Calgary) • '+count+' valid feed records; '+future+' including any retained selected flight not yet departed. '+(stale?'WARNING: Snapshot is more than 24 hours old. ':'')+'An in-progress selected flight remains pinned even if removed from the feed. Schedule for TEST PDFs only.';
+   panel.className=stale?'msg err':'msg ok';
+  }
   renderFlightList();
  }catch(e){panel.textContent='Flight update failed: '+String(e.message||e)+'. Kept the last successfully loaded flight list and current declaration.';panel.className='msg err';}
  finally{flightFetchInProgress=false}
@@ -212,7 +224,7 @@ function previousDate(iso){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.get
 async function makePDF(){
  const status=$('pdfStatus');status.className='msg';const f=flights[$('flight').value];
  if(!person||!f){status.textContent='Scan a fictional badge and select a flight.';status.className='msg err';return}
- if(!$('ack').checked){status.textContent='Confirm that this is fictional test data.';status.className='msg err';return}
+ if(!$('ack').checked){status.textContent='Confirm that this PDF is for testing.';status.className='msg err';return}
  const sealCheck=validateSeals();if(sealCheck.error){status.textContent=sealCheck.error;status.className='msg err';return}
  if(!window.PDFLib){status.textContent='PDF library unavailable. Check internet connection.';status.className='msg err';return}
  $('generate').disabled=true;status.textContent='Creating aligned one-page test PDF…';

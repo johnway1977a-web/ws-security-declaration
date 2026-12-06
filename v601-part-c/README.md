@@ -1,13 +1,13 @@
 # V6.0.1 Part C review
 
-This separate test page uses the V6.0.1 camera and badge confirmation flow with a fictional Google Sheets roster. It generates local TEST PDFs using fictional flights. It has no office print queue integration.
+This separate test page uses the V6.0.1 camera and badge confirmation flow with a fictional Google Sheets roster. It generates local TEST PDFs using the published V6.0.1 schedule as test reference. It has no office print queue integration.
 
 ## Apps Script setup after review
 
 1. In the private roster spreadsheet, open **Extensions → Apps Script** and paste the contents of `Code.gs` into the editor. Save.
 2. In Apps Script **Project Settings → Script properties**, set `TEST_ROSTER_SPREADSHEET_ID` to the ID from the private Sheet URL.
 3. Create a test Web app deployment that executes as the deploying account with **Anyone** access. This lets the separate test page call the lookup without a Google sign-in. The spreadsheet itself stays restricted. Only fictional data belongs in this deployment. If the Google account disallows anonymous deployments, stop and resolve access before browser testing.
-4. Serve the branch using localhost or an isolated HTTPS preview for camera access. Open `v601-part-c/#roster=YOUR_EXEC_URL`, substituting the Apps Script `https://script.google.com/macros/s/.../exec` URL. The endpoint URL is configured in the browser link and is public by design. The Sheet ID stays in Script Properties.
+4. Open the published `v601-part-c/` page. It uses the deployed test endpoint and reads the same schedule file as V6.0.1. The Sheet ID stays in Script Properties.
 5. Scan a fictional badge and confirm it. Check a Mainline and an Encore PDF for the red TEST label, carrier circles and filename format. Test on the intended iPad before releasing the preview.
 
 ## Roster changes
